@@ -1,29 +1,27 @@
-import { Chessground } from '@lichess-org/chessground';
-import { Chess } from 'chessops/chess';
-import { makeFen, parseFen } from 'chessops/fen';
-import { h, init } from 'snabbdom';
+import {
+  attributesModule,
+  classModule,
+  eventListenersModule,
+  init,
+  propsModule,
+} from 'snabbdom';
+import type { VNode } from 'snabbdom';
+import { Controller } from './ctrl.ts';
+import { bindKeys } from './keys.ts';
+import { boardView } from './view/board.ts';
 
-const defaultFen = '4k3/8/8/8/8/8/8/4K3 w - - 0 1';
-const position = Chess.fromSetup(parseFen(defaultFen).unwrap()).unwrap();
-const mount = document.querySelector('#board');
-
+const mount = document.querySelector('#editor');
 if (mount) {
-  const patch = init([]);
-  patch(
-    mount,
-    h('div#board', [
-      h('div.demo-board', {
-        hook: {
-          insert: ({ elm }) => {
-            if (elm instanceof HTMLElement) {
-              Chessground(elm, {
-                fen: makeFen(position.toSetup()),
-                viewOnly: true,
-              });
-            }
-          },
-        },
-      }),
-    ]),
-  );
+  const patch = init([
+    attributesModule,
+    classModule,
+    eventListenersModule,
+    propsModule,
+  ]);
+  let rendered: VNode | Element = mount;
+  const ctrl = new Controller(() => {
+    rendered = patch(rendered, boardView(ctrl));
+  });
+  bindKeys(ctrl);
+  ctrl.start();
 }

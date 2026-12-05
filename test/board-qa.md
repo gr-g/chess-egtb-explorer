@@ -1,0 +1,9 @@
+# Board editor browser checks
+
+Build and serve the app as described in the [README](../README.md).
+
+- In the default position, select e1 to see its legal destinations, play Ke2 and Ke7, and use the move-line buttons and arrow keys to step through both moves. Go to the start and play Kd2 instead. The old continuation should disappear.
+- In Play mode, drag the wrong side's king or make an illegal move. The edit should take effect without changing the turn, clear the line, and switch to Edit mode. In Edit mode, even a normally legal move should leave the turn unchanged. Try a spare king on another square and confirm that the original king moves rather than duplicating. Drag a piece off the board to delete it. Clear should restore the two kings without flipping the board.
+- Apply an unparseable FEN: the input should show an error without changing the board or URL. Apply `8/8/8/8/8/8/8/4K3 w - - 0 1`: the board should load in Edit mode with a missing-king message. Reload the resulting URL to verify the same setup opens.
+- Apply `1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1` and drag a7 to b8. On either orientation the choices should extend from b8 inward. Cancel with Escape, then repeat and cancel by clicking outside the choices: both pieces, the URL, and the empty move line should be restored. Repeat and choose knight: b8 should contain a knight and the line should read `1. axb8=N`.
+- Flip the board at desktop and phone widths. A–H should follow the file order without drifting out of their square corners. Try moving and placing a piece with touch input.

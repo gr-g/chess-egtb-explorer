@@ -1,8 +1,9 @@
 # gg-EGTB Explorer
 
 A static browser frontend for the [gg-EGTB chess endgame tablebase](https://github.com/gr-g/chess-egtb).
-The first milestone is a read-only board showing the default king-vs-king position. It does not call the API yet.
-See [the design](frontend_design.md) for the board editor, probing, and statistics plan.
+The board editor supports Play and Edit modes, spare pieces, promotions, a browsable move line, and shareable FEN URLs. Probing and statistics are not implemented yet. See [the design](frontend_design.md) for the remaining phases.
+
+In Play mode, a legal move advances the line. An illegal drag, spare-piece drop, or drag off the board switches to Edit. **Clear** restores the two kings. Use **←/→** or **Home/End** to navigate the line, **F** to flip, **E** to toggle modes, and **W/B** to set the side to move.
 
 ## Development
 
@@ -12,11 +13,12 @@ Use the Node.js version in [`.nvmrc`](.nvmrc), for example with `nvm install && 
 npm ci
 npm run format:check
 npm run typecheck
+npm test
 npm run build
 python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 ```
 
-Open <http://127.0.0.1:8000/>. Use `npm run watch-js` and `npm run watch-css` in separate terminals to rebuild bundles as you edit. Rerun `npm run build` after editing `index.html` or the notices.
+Open <http://127.0.0.1:8000/>. Use `npm run watch-js` and `npm run watch-css` in separate terminals to rebuild bundles as you edit. Rerun `npm run build` after editing `index.html` or the notices. See the [board editor browser checklist](test/board-qa.md) for gesture and promotion checks.
 
 ## GitHub Pages
 
