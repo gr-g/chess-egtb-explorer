@@ -1,0 +1,28 @@
+{
+  "name": "chess-egtb-explorer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Unlicense",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch-js": "node scripts/build.mjs --watch js",
+    "watch-css": "node scripts/build.mjs --watch css",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dependencies": {
+    "@lichess-org/chessground": "10.5.0",
+    "chessops": "0.15.2",
+    "snabbdom": "3.6.4"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "prettier": "3.10.2",
+    "typescript": "7.0.2"
+  }
+}
