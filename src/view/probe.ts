@@ -7,12 +7,11 @@ import type { PositionLink } from '../links.ts';
 import { dtcExplanation, groupMoves, presentOutcome } from '../present.ts';
 import type { PresentedMove } from '../present.ts';
 import type { ProbeResult, ProbeState } from '../probe.ts';
+import { aboutView } from './about.ts';
+import { statisticsView } from './statistics.ts';
 import { tabView } from './tabs.ts';
 
-function openLink(
-  link: PositionLink,
-  content: string | VNode = link.label,
-): VNode {
+function openLink(link: PositionLink): VNode {
   return h(
     'a',
     {
@@ -23,7 +22,7 @@ function openLink(
         title: link.label,
       },
     },
-    content,
+    link.label,
   );
 }
 
@@ -42,9 +41,10 @@ function linkRow(label: string, icon: string, links: PositionLink[]): VNode {
 }
 
 function outcomeBox(
+  ctrl: Controller,
   result: ProbeResult,
   dimmed: boolean,
-  tableStats?: PositionLink,
+  canOpenStats: boolean,
 ): VNode {
   const table = h('code', result.response.table);
   const outcome = presentOutcome(result.response, result.turn);
@@ -53,9 +53,26 @@ function outcomeBox(
     h('div.outcome-summary', [
       h(`h2#outcome-title.badge.${outcome.winner ?? 'draw'}`, outcome.heading),
       h('span.outcome-table', [
-        h('span.table-chip', [
-          tableStats ? openLink(tableStats, table) : table,
-        ]),
+        canOpenStats
+          ? h(
+              'button.table-chip',
+              {
+                attrs: {
+                  type: 'button',
+                  title: `Statistics for ${result.response.table}`,
+                },
+                on: {
+                  click: () => {
+                    ctrl.selectTab('statistics');
+                    document
+                      .querySelector<HTMLButtonElement>('#tab-statistics')
+                      ?.focus();
+                  },
+                },
+              },
+              [table],
+            )
+          : h('span.table-chip', [table]),
         ` · ${result.pieceCount} pieces`,
       ]),
     ]),
@@ -138,7 +155,12 @@ function messageBox(message: string, retry?: () => void): VNode {
   ]);
 }
 
-export function probeView(ctrl: Controller, apiBase: URL, setup: Setup): VNode {
+export function probeView(
+  ctrl: Controller,
+  apiBase: URL,
+  setup: Setup,
+  sourceHref = 'https://github.com/gr-g/chess-egtb-explorer',
+): VNode {
   const state = ctrl.probe.state;
   const enabled = !ctrl.editorLocked();
   const invalid =
@@ -159,7 +181,7 @@ export function probeView(ctrl: Controller, apiBase: URL, setup: Setup): VNode {
         : undefined;
   const dimmed = state.kind === 'pending' && state.dimmed;
   const outcome = result
-    ? outcomeBox(result, dimmed, links.stats[0])
+    ? outcomeBox(ctrl, result, dimmed, enabled && state.kind === 'ready')
     : messageBox(
         state.kind === 'error' || state.kind === 'skipped'
           ? state.message
@@ -199,18 +221,10 @@ export function probeView(ctrl: Controller, apiBase: URL, setup: Setup): VNode {
             : []),
           positionNav,
         ],
-        statistics: [
-          h('p.tab-message', 'In-app statistics are not available yet.'),
-          ...(links.stats.length
-            ? [linkRow('Raw statistics', '{ }', links.stats)]
-            : []),
-        ],
-        about: [
-          h(
-            'p.tab-message',
-            'Explore chess endgames with gg-EGTB. Depth to conversion counts plies to mate, capture, or promotion.',
-          ),
-        ],
+        statistics:
+          ctrl.tab === 'statistics' ? statisticsView(ctrl, apiBase) : [],
+        about:
+          ctrl.tab === 'about' ? [aboutView(sourceHref, links.query.href)] : [],
       }),
     ],
   );

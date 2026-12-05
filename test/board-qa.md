@@ -19,3 +19,9 @@ Build and serve the app as described in the [README](../README.md).
 - Resize through 719 px and 720 px. The outcome should stay above the tabs and move from below the editor to its right. At 320 px, check for horizontal overflow; the FEN input should still fit beside Apply.
 - Tab into the tab strip. Left/Right should wrap between tabs, and Home/End should select the first/last tab without navigating the move line. Tab again to enter the selected panel. The board and URL should not change. Activating About in the status bar should focus its tab; following the page title should return to the default position on Moves.
 - At phone width, drag a board piece and a spare piece, then trigger promotion on a flipped board. Choose a piece by touch or use Tab and Enter on the picker.
+
+## Statistics and About
+
+- On the default board, open Statistics and check the longest wins for 3, 4, 5, and 6 pieces. Clicking a record should load that position and open Moves. Until you open Statistics, there should be no `/stats` requests.
+- Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1` and click the outcome table name. Check that both `KPb_K` and `KP_K` appear with outcome counts and clickable record positions. Switch to Black to move and verify the table, material, and outcome labels change. Reopening Statistics for a cached selector should not make another request.
+- Use a local API with incomplete stats to check that availability is shown as “X of Y tables” rather than zero outcomes. Check that About links to the same source revision as the status bar.

@@ -6,10 +6,14 @@ import { withFen } from './url.ts';
 
 export type PositionLink = { label: string; href: string };
 
-function statsLink(base: URL, selector: string): PositionLink {
+export function statsUrl(base: URL, selector: string): URL {
   const url = apiEndpoint(base, 'stats');
   url.searchParams.set('tables', selector);
-  return { label: `stats ${selector}`, href: url.href };
+  return url;
+}
+
+function statsLink(base: URL, selector: string): PositionLink {
+  return { label: `stats ${selector}`, href: statsUrl(base, selector).href };
 }
 
 export function queryUrl(base: URL, fen: string): URL {

@@ -30,6 +30,8 @@ if (mount) {
   const status = document.querySelector('#status');
   const about = document.querySelector<HTMLButtonElement>('#status-about');
   const apiLink = document.querySelector<HTMLAnchorElement>('#status-api');
+  const sourceHref =
+    document.querySelector<HTMLAnchorElement>('#frontend-source')?.href;
   const ctrl = new Controller(api, () => {
     const setup = currentSetup(ctrl.line);
     rendered = patch(
@@ -37,7 +39,7 @@ if (mount) {
       h('div#editor', [
         h('div.explorer-layout', [
           boardView(ctrl),
-          probeView(ctrl, apiBase, setup),
+          probeView(ctrl, apiBase, setup, sourceHref),
         ]),
       ]),
     );

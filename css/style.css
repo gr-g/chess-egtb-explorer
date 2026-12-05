@@ -356,6 +356,10 @@ button:where(
   font-size: 1em;
 }
 
+button.table-chip:not([hidden]) {
+  min-block-size: min(var(--control-height), 32px);
+}
+
 .outcome-table {
   overflow-wrap: anywhere;
 }
@@ -432,6 +436,93 @@ button:where(
 
 .tab-message {
   margin: 4px 0;
+}
+
+.stats-heading,
+.about-content h2 {
+  margin: 4px 0 8px;
+  font-size: 1.15em;
+}
+
+.stats-box {
+  min-inline-size: 0;
+  margin: 0 0 8px;
+  padding: 6px 9px 9px;
+  border: 1px solid var(--mid);
+  border-radius: 3px;
+}
+
+.stats-box legend {
+  max-inline-size: 100%;
+  padding-inline: 5px;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.stats-box h3 {
+  margin: 9px 0 3px;
+  font-size: 1em;
+}
+
+.stats-metadata {
+  margin: 2px 0 6px;
+  color: var(--text-muted);
+}
+
+.stats-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: 5px;
+  margin: 0 0 9px;
+}
+
+.stats-counts > div {
+  padding: 4px 6px;
+  border: 1px solid var(--mid);
+  background: var(--base);
+}
+
+.stats-counts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-records {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-records li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1px 10px;
+  padding: 4px 0;
+  border-block-end: 1px solid var(--mid);
+}
+
+.stats-records a,
+.stats-records code {
+  overflow-wrap: anywhere;
+}
+
+.stats-records code {
+  font-family: var(--mono-font);
+}
+
+.stats-distance {
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-raw {
+  display: inline-block;
+  margin-block-start: 6px;
+}
+
+.about-content {
+  padding: 0 4px;
 }
 
 .move-group ul {

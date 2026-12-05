@@ -22,6 +22,7 @@ import {
 } from './line.ts';
 import { Probe } from './probe.ts';
 import type { ProbeResult } from './probe.ts';
+import { Statistics, statisticsScope } from './statistics.ts';
 import type { Tab } from './tabs.ts';
 import { defaultSetup, readFen, readSetup, withFen } from './url.ts';
 
@@ -38,13 +39,18 @@ export class Controller {
   fenError = false;
   notice = '';
   readonly probe: Probe;
+  readonly statistics: Statistics;
   private ground?: Api;
   private boardElement?: HTMLElement;
   private readonly redraw: () => void;
 
   constructor(api: ApiClient, redraw: () => void) {
     this.redraw = redraw;
-    this.probe = new Probe(api, redraw);
+    this.statistics = new Statistics(api, redraw);
+    this.probe = new Probe(api, () => {
+      this.syncStatistics();
+      this.redraw();
+    });
   }
 
   get turn(): Color {
@@ -116,6 +122,7 @@ export class Controller {
     if (this.editorLocked() || this.tab === tab) return;
     this.tab = tab;
     this.ground?.setAutoShapes([]);
+    this.syncStatistics();
     this.redraw();
   }
 
@@ -242,9 +249,28 @@ export class Controller {
     );
   }
 
-  private loadFen(fen: string): boolean {
+  openRecord(epd: string): boolean {
+    if (this.editorLocked() || !this.loadFen(epd, true)) return false;
+    this.boardElement?.focus();
+    return true;
+  }
+
+  private syncStatistics(): void {
+    const state = this.probe.state;
+    this.statistics.select(
+      this.tab === 'statistics'
+        ? statisticsScope(
+            currentSetup(this.line),
+            state.kind === 'ready' ? state.result.response.table : undefined,
+          )
+        : undefined,
+    );
+  }
+
+  private loadFen(fen: string, showMoves = false): boolean {
     const parsed = readSetup(fen);
     if (!parsed) return false;
+    if (showMoves) this.tab = 'moves';
     this.mode = 'position' in validateSetup(parsed.setup) ? 'play' : 'edit';
     this.reset(
       parsed.setup,

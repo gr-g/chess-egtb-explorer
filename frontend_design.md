@@ -471,9 +471,7 @@ When `totals` is present, it supplies:
 - `win`, `draw`, and `loss` counts and percentages over `unique_positions`
   (no percentages if zero). In table and oriented-material views, map the
   two sides to White/Black relative to the current position.
-- `histogram_win` and `histogram_loss`, maps from ply to count. Show a log
-  scale for counts and highlight the current position's bucket when it has
-  a DTC.
+
 - `longest_dtc_win` and `longest_dtc_loss`, arrays of `{ epd, ply }`.
   Show each record's distance and make its position clickable.
 - `bytes` and `num_frames`, shown alongside a link to the raw JSON.
@@ -511,8 +509,8 @@ API links appear as a second row (`{ }` icon), as op1 does with its "JSON"
 link. They open separately from the explorer to preserve the move line.
 Links are hidden for invalid positions, except the API position link,
 which is useful for seeing the error. Stats links only appear after a
-successful probe of the current position. Until the Statistics tab is
-implemented, the outcome table chip links to raw table stats.
+successful probe of the current position. The outcome table chip opens
+Statistics, where each section also links to its raw JSON.
 
 ## 9. Visual style: "light Qt"
 
@@ -735,10 +733,11 @@ UI before moving on to links, polish, and statistics.
    touch devices.
 
 **Phase 6: statistics and landing page**
-1. Statistics tab (§7.3): counts, histogram and longest positions.
+1. Statistics tab (§7.3): counts and longest positions.
 2. Landing page with records per piece count, and the About tab.
 
 **Phase 7: optional extras** (each independent)
+- Reconsider a DTC histogram using `histogram_win` and `histogram_loss` from `/stats`.
 - `&moves=` line sharing in URLs.
 - A best-move arrow toggle.
 - Mouse-wheel stepping over the board.

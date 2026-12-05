@@ -18,6 +18,30 @@ export interface QueryResponse extends Outcome {
   moves: MoveInfo[];
 }
 
+export interface StatsResponse {
+  selected_tables: number;
+  available_tables: number;
+  index_range: number;
+  totals: StatsTotals | null;
+}
+
+export interface StatsTotals {
+  bytes: number;
+  num_frames: number;
+  unique_positions: number;
+  win: number;
+  draw: number;
+  loss: number;
+
+  longest_dtc_win: DtcRecord[];
+  longest_dtc_loss: DtcRecord[];
+}
+
+export interface DtcRecord {
+  epd: string;
+  ply: number;
+}
+
 export class ApiError extends Error {
   readonly code: string;
   readonly retry: boolean;
@@ -67,52 +91,76 @@ export function apiEndpoint(base: URL, endpoint: 'query' | 'stats'): URL {
   return url;
 }
 
-type QueryOptions = { signal?: AbortSignal; onBusy?: () => void };
+type RequestOptions = { signal?: AbortSignal; onBusy?: () => void };
 
 export class ApiClient {
-  private readonly endpoint: URL;
+  private readonly base: URL;
   private readonly fetch: typeof fetch;
-  private readonly cache = new Map<string, QueryResponse>();
+  private readonly queryCache = new Map<string, QueryResponse>();
+  private readonly statsCache = new Map<string, StatsResponse>();
 
   constructor(
     base: URL,
     fetcher: typeof fetch = (input, init) => fetch(input, init),
   ) {
-    this.endpoint = apiEndpoint(base, 'query');
+    this.base = new URL(base);
     this.fetch = fetcher;
   }
 
   async query(
     fen: string,
-    { signal, onBusy }: QueryOptions = {},
+    options: RequestOptions = {},
   ): Promise<QueryResponse> {
-    signal?.throwIfAborted();
+    options.signal?.throwIfAborted();
     const key = fen.trim().split(/\s+/, 4).join(' ');
-    const cached = this.cache.get(key);
-    if (cached) {
-      this.cache.delete(key);
-      this.cache.set(key, cached);
+    return this.load('query', key, this.queryCache, isQueryResponse, options);
+  }
+
+  async stats(
+    selector: string,
+    options: RequestOptions = {},
+  ): Promise<StatsResponse> {
+    options.signal?.throwIfAborted();
+    return this.load(
+      'stats',
+      selector,
+      this.statsCache,
+      isStatsResponse,
+      options,
+    );
+  }
+
+  private async load<T>(
+    endpoint: 'query' | 'stats',
+    key: string,
+    cache: Map<string, T>,
+    isValid: (value: unknown) => value is T,
+    { signal, onBusy }: RequestOptions,
+  ): Promise<T> {
+    const cached = cache.get(key);
+    if (cached !== undefined) {
+      cache.delete(key);
+      cache.set(key, cached);
       return cached;
     }
 
-    const url = new URL(this.endpoint);
-    url.searchParams.set('fen', key);
+    const url = apiEndpoint(this.base, endpoint);
+    url.searchParams.set(endpoint === 'query' ? 'fen' : 'tables', key);
     for (let attempt = 0; ; attempt++) {
       const response = await this.request(url, signal);
       const body = await readBody(response, signal);
       signal?.throwIfAborted();
       if (response.ok) {
-        if (!isQueryResponse(body)) {
+        if (!isValid(body)) {
           throw new ApiError(
             'invalid_response',
             'Invalid tablebase response',
             false,
           );
         }
-        this.cache.delete(key);
-        this.cache.set(key, body);
-        if (this.cache.size > cacheLimit)
-          this.cache.delete(this.cache.keys().next().value!);
+        cache.delete(key);
+        cache.set(key, body);
+        if (cache.size > cacheLimit) cache.delete(cache.keys().next().value!);
         return body;
       }
 
@@ -192,6 +240,44 @@ function isQueryResponse(value: unknown): value is QueryResponse {
     Array.isArray(value.moves) &&
     value.moves.every(isMove) &&
     isOutcome(value)
+  );
+}
+
+function isNonnegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0;
+}
+
+function isDtcRecord(value: unknown): value is DtcRecord {
+  return (
+    isRecord(value) &&
+    typeof value.epd === 'string' &&
+    isNonnegativeInteger(value.ply)
+  );
+}
+
+function isStatsTotals(value: unknown): value is StatsTotals {
+  return (
+    isRecord(value) &&
+    isNonnegativeInteger(value.bytes) &&
+    isNonnegativeInteger(value.num_frames) &&
+    isNonnegativeInteger(value.unique_positions) &&
+    isNonnegativeInteger(value.win) &&
+    isNonnegativeInteger(value.draw) &&
+    isNonnegativeInteger(value.loss) &&
+    Array.isArray(value.longest_dtc_win) &&
+    value.longest_dtc_win.every(isDtcRecord) &&
+    Array.isArray(value.longest_dtc_loss) &&
+    value.longest_dtc_loss.every(isDtcRecord)
+  );
+}
+
+function isStatsResponse(value: unknown): value is StatsResponse {
+  return (
+    isRecord(value) &&
+    isNonnegativeInteger(value.selected_tables) &&
+    isNonnegativeInteger(value.available_tables) &&
+    isNonnegativeInteger(value.index_range) &&
+    (value.totals === null || isStatsTotals(value.totals))
   );
 }
 

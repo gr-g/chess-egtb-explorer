@@ -1,9 +1,9 @@
 # gg-EGTB Explorer
 
 A static browser frontend for the [gg-EGTB chess endgame tablebase](https://github.com/gr-g/chess-egtb).
-The board editor supports Play and Edit modes, spare pieces, promotions, a browsable move line, and shareable FEN URLs. The app probes the public gg-EGTB API for the position outcome and moves, grouped by win, draw, or loss for the side to move. See [the design](frontend_design.md) for the remaining phases, including statistics.
+The board editor supports Play and Edit modes, spare pieces, promotions, a browsable move line, and shareable FEN URLs. The app probes the public gg-EGTB API for the position outcome and moves, grouped by win, draw, or loss for the side to move. The Statistics tab shows outcome counts and DTC record positions. On the default board it lists the longest wins for three through six pieces. See [the design](frontend_design.md) for details.
 
-In Play mode, a legal move advances the line. An illegal drag, spare-piece drop, or drag off the board switches to Edit. **Clear** restores the two kings. Use **←/→** or **Home/End** to navigate the line, **F** to flip, **E** to toggle modes, and **W/B** to set the side to move. Click a tablebase move to play it in either mode, or press **Space** on the Moves tab to play the top move. Use the links below the move list to open the position in another explorer or view the raw gg-EGTB query and statistics JSON.
+In Play mode, a legal move advances the line. An illegal drag, spare-piece drop, or drag off the board switches to Edit. **Clear** restores the two kings. Use **←/→** or **Home/End** to navigate the line, **F** to flip, **E** to toggle modes, and **W/B** to set the side to move. Click a tablebase move to play it in either mode, or press **Space** on the Moves tab to play the top move. Click the table name in the outcome box to open Statistics, or use the links below the move list to open the position in another explorer or view the raw gg-EGTB JSON.
 
 ## Development
 
