@@ -356,15 +356,20 @@ line (an explorer feature) is optional.
 
 ### 6.4 URL
 
-The address bar always holds `?fen=<FEN with spaces as _>`, the same format
-syzygy-tables.info and op1-tables.info accept, so links can be exchanged
-between the three sites. It is updated with `history.replaceState`. Our own
-back/forward handles navigation, and the browser's Back leaves the page,
-as in the explorer. Using `pushState` per position, as syzygy and op1 do,
-would create two competing histories.
+A position link uses `?fen=<FEN with spaces as _>`, as accepted by
+syzygy-tables.info and op1-tables.info. A line link adds `&moves=` with UCI
+moves separated by underscores (including promotion suffixes such as
+`e7e8q`). Its FEN describes the **starting position**. Opening a line
+shows that position with the full move list loaded; only the position
+being viewed is probed. Reject an invalid line as a whole and show a
+notice rather than analyzing a partial line.
 
-Optional, phase 7: `&moves=g2g4_h1g2…` to share a whole line, as in the
-explorer.
+The address uses `history.replaceState`. It keeps the entire line while
+stepping through it and updates on a new move or branch. Editing or
+loading a new FEN starts a fresh line. The FEN field and the external
+position links always use the position under the cursor, not the start
+of the line. The browser's Back leaves the page instead of walking the
+move line.
 
 ### 6.5 Validation before probing
 
@@ -738,7 +743,7 @@ UI before moving on to links, polish, and statistics.
 
 **Phase 7: optional extras** (each independent)
 - Reconsider a DTC histogram using `histogram_win` and `histogram_loss` from `/stats`.
-- `&moves=` line sharing in URLs.
+
 - A best-move arrow toggle.
 - Mouse-wheel stepping over the board.
 - PGN export of the current line.

@@ -5,6 +5,16 @@ The board editor supports Play and Edit modes, spare pieces, promotions, a brows
 
 In Play mode, a legal move advances the line. An illegal drag, spare-piece drop, or drag off the board switches to Edit. **Clear** restores the two kings. Use **←/→** or **Home/End** to navigate the line, **F** to flip, **E** to toggle modes, and **W/B** to set the side to move. Click a tablebase move to play it in either mode, or press **Space** on the Moves tab to play the top move. Click the table name in the outcome box to open Statistics, or use the links below the move list to open the position in another explorer or view the raw gg-EGTB JSON.
 
+## Sharing a line
+
+The address bar includes the whole move line as you play. To open a line from another app, pass its **starting FEN** (spaces replaced by `_`) as `fen` and its moves in [UCI notation](https://en.wikipedia.org/wiki/Universal_Chess_Interface#Move_format) separated by `_` as `moves`:
+
+```text
+https://gr-g.github.io/chess-egtb-explorer/?fen=8/8/8/8/8/2K5/6P1/7k_w_-_-_0_1&moves=g2g4_h1g2_g4g5
+```
+
+The line opens at its starting position. Use **←/→**, **Home/End**, or the move list to analyze each position. Use a suffix for promotion (for example, `e7e8q`). Castling is not supported. For a position-only link, omit `moves` and use the FEN shown below the board.
+
 ## Development
 
 Use the Node.js version in [`.nvmrc`](.nvmrc), for example with `nvm install && nvm use`.

@@ -8,6 +8,11 @@ Build and serve the app as described in the [README](../README.md).
 - Apply `1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1` and drag a7 to b8. On either orientation the choices should extend from b8 inward. Cancel with Escape, then repeat and cancel by clicking outside the choices: both pieces, the URL, and the empty move line should be restored. Repeat and choose knight: b8 should contain a knight and the line should read `1. axb8=N`.
 - Flip the board at desktop and phone widths. A–H should follow the file order without drifting out of their square corners. Try moving and placing a piece with touch input.
 
+## Shared lines
+
+- Open the shared-line example in the [README](../README.md). The board should start at the root with all three moves loaded. Step forward and back: the FEN field and raw query link should follow the cursor while the address bar keeps the complete line.
+- From the root, play `g4` to retain the continuation or `g3` to replace it. Clear should remove `moves` from the URL. In the original URL, replace `h1g2` with `h1h8`; the app should keep the root and reject the whole line with a notice for ply 2.
+
 ## Probing
 
 - Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1`. Expect `KPb_K`, a win by promotion in 9 plies, and `g4` at the top of Winning moves with a “Promotion in 8” badge. Hover or focus it to show an arrow. Click it to play, then go back and try Space from the board.

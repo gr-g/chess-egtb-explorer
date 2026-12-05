@@ -14,6 +14,7 @@ import { makeSquare, opposite, parseSquare, parseUci } from 'chessops/util';
 import type { ApiClient } from './api.ts';
 import {
   currentSetup,
+  importLine,
   newLine,
   playMove,
   seek,
@@ -24,7 +25,13 @@ import { Probe } from './probe.ts';
 import type { ProbeResult } from './probe.ts';
 import { Statistics, statisticsScope } from './statistics.ts';
 import type { Tab } from './tabs.ts';
-import { defaultSetup, readFen, readSetup, withFen } from './url.ts';
+import {
+  defaultSetup,
+  readFen,
+  readMoves,
+  readSetup,
+  withLine,
+} from './url.ts';
 
 export const promotionRoles = ['queen', 'rook', 'bishop', 'knight'] as const;
 export type Mode = 'play' | 'edit';
@@ -60,8 +67,12 @@ export class Controller {
   }
 
   start(): void {
-    const fen = readFen(new URL(location.href));
-    if (fen !== null && this.loadFen(fen)) return;
+    const url = new URL(location.href);
+    const fen = readFen(url);
+    const moves = readMoves(url);
+    if (fen !== null && this.loadFen(fen, { moves })) return;
+    if (moves.length)
+      this.notice = 'Shared line not loaded: a valid starting FEN is required.';
     this.syncPosition();
     if (fen !== null) {
       this.fenDraft = fen;
@@ -250,7 +261,8 @@ export class Controller {
   }
 
   openRecord(epd: string): boolean {
-    if (this.editorLocked() || !this.loadFen(epd, true)) return false;
+    if (this.editorLocked() || !this.loadFen(epd, { showMoves: true }))
+      return false;
     this.boardElement?.focus();
     return true;
   }
@@ -267,15 +279,28 @@ export class Controller {
     );
   }
 
-  private loadFen(fen: string, showMoves = false): boolean {
+  private loadFen(
+    fen: string,
+    {
+      showMoves = false,
+      moves = [],
+    }: { showMoves?: boolean; moves?: readonly string[] } = {},
+  ): boolean {
     const parsed = readSetup(fen);
     if (!parsed) return false;
     if (showMoves) this.tab = 'moves';
     this.mode = 'position' in validateSetup(parsed.setup) ? 'play' : 'edit';
-    this.reset(
-      parsed.setup,
+    const imported = moves.length
+      ? importLine(parsed.setup, moves)
+      : { line: newLine(parsed.setup) };
+    this.line = 'line' in imported ? imported.line : newLine(parsed.setup);
+    this.notice = [
       parsed.strippedCastling ? 'Castling rights removed.' : '',
-    );
+      'error' in imported ? `Shared line not loaded: ${imported.error}` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    this.syncPosition();
     return true;
   }
 
@@ -291,7 +316,8 @@ export class Controller {
     const fen = setupFen(setup);
     this.fenDraft = fen;
     this.fenError = false;
-    history.replaceState(null, '', withFen(new URL(location.href), fen));
+    const url = withLine(new URL(location.href), this.line);
+    if (url.href !== location.href) history.replaceState(null, '', url);
     this.syncBoard(setup, validation);
     const pieceCount = setup.board.occupied.size();
     if ('error' in validation)

@@ -1,9 +1,9 @@
 import { Chess, IllegalSetup } from 'chessops/chess';
 import { makeFen } from 'chessops/fen';
-import { makeSan } from 'chessops/san';
+import { makeSan, makeSanAndPlay } from 'chessops/san';
 import type { Setup } from 'chessops/setup';
-import type { NormalMove } from 'chessops/types';
-import { moveEquals } from 'chessops/util';
+import { isNormal, type NormalMove } from 'chessops/types';
+import { moveEquals, parseUci } from 'chessops/util';
 
 export interface Line {
   readonly root: Setup;
@@ -54,6 +54,28 @@ export function validateSetup(
       error: setupErrors[error.message] ?? 'Unsupported position.',
     }),
   );
+}
+
+export function importLine(
+  root: Setup,
+  tokens: readonly string[],
+): { line: Line } | { error: string } {
+  const validated = validateSetup(root);
+  if ('error' in validated) return { error: validated.error };
+  const { position } = validated;
+  const moves: NormalMove[] = [];
+  const sans: string[] = [];
+  for (const [i, token] of tokens.entries()) {
+    const move = parseUci(token);
+    const ply = i + 1;
+    if (!move || !isNormal(move))
+      return { error: `Move at ply ${ply} is not in UCI notation.` };
+    if (!position.isLegal(move))
+      return { error: `${token} is not legal at ply ${ply}.` };
+    moves.push(move);
+    sans.push(makeSanAndPlay(position, move));
+  }
+  return { line: { root, moves, sans, cursor: 0 } };
 }
 
 export function playMove(line: Line, move: NormalMove): Line {
