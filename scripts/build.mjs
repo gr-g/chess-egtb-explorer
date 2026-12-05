@@ -1,14 +1,8 @@
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { basename } from 'node:path';
 import { build, context } from 'esbuild';
 
-const targets = {
-  js: {
-    entryPoints: ['src/main.ts'],
-    outfile: 'dist/main.min.js',
-    format: 'esm',
-  },
-  css: { entryPoints: ['css/style.css'], outfile: 'dist/style.min.css' },
-};
+const entries = { main: 'src/main.ts', style: 'css/style.css' };
 const notices = {
   'Frontend.txt': 'LICENSE',
   'Chessground.txt': 'node_modules/@lichess-org/chessground/LICENSE',
@@ -17,18 +11,26 @@ const notices = {
   'badrap-result.txt': 'node_modules/@badrap/result/LICENSE',
 };
 
-async function copyStaticFiles() {
+async function copyStaticFiles(outputs) {
   const source = 'https://github.com/gr-g/chess-egtb-explorer';
   const sha = process.env.GITHUB_SHA ?? '';
-  const html = await readFile('index.html', 'utf8');
+  let html = await readFile('index.html', 'utf8');
+  if (outputs) {
+    for (const [name, entry] of Object.entries(entries)) {
+      const ext = name === 'main' ? 'js' : 'css';
+      const output = Object.entries(outputs).find(
+        ([path, info]) => info.entryPoint === entry && path.endsWith(`.${ext}`),
+      );
+      if (!output) throw new Error(`No bundle generated for ${entry}`);
+      html = html.replace(`./${name}.min.${ext}`, `./${basename(output[0])}`);
+    }
+  }
+  if (/^[0-9a-f]{40}$/.test(sha)) {
+    html = html.replace(`${source}\"`, `${source}/tree/${sha}\"`);
+  }
   await mkdir('dist/licenses', { recursive: true });
   await Promise.all([
-    writeFile(
-      'dist/index.html',
-      /^[0-9a-f]{40}$/.test(sha)
-        ? html.replace(`${source}\"`, `${source}/tree/${sha}\"`)
-        : html,
-    ),
+    writeFile('dist/index.html', html),
     copyFile('THIRD_PARTY.md', 'dist/THIRD_PARTY.md'),
     ...Object.entries(notices).map(([name, path]) =>
       copyFile(path, `dist/licenses/${name}`),
@@ -36,18 +38,27 @@ async function copyStaticFiles() {
   ]);
 }
 
-const options = { bundle: true, minify: true, target: 'es2022' };
-const [, , flag, target] = process.argv;
+const options = {
+  entryPoints: entries,
+  outdir: 'dist',
+  bundle: true,
+  minify: true,
+  format: 'esm',
+  target: 'es2022',
+};
+const [, , flag] = process.argv;
 
-if (flag === '--watch' && (target === 'js' || target === 'css')) {
-  await copyStaticFiles();
-  const watcher = await context({ ...options, ...targets[target] });
+if (flag === '--watch') {
+  const watcher = await context({ ...options, entryNames: '[name].min' });
   await watcher.watch();
+  await copyStaticFiles();
 } else if (!flag) {
-  await Promise.all([
-    copyStaticFiles(),
-    ...Object.values(targets).map((entry) => build({ ...options, ...entry })),
-  ]);
+  const { metafile } = await build({
+    ...options,
+    entryNames: '[name]-[hash].min',
+    metafile: true,
+  });
+  await copyStaticFiles(metafile.outputs);
 } else {
-  throw new Error('Usage: node scripts/build.mjs [--watch js|css]');
+  throw new Error('Usage: node scripts/build.mjs [--watch]');
 }

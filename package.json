@@ -9,8 +9,7 @@
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "watch-js": "node scripts/build.mjs --watch js",
-    "watch-css": "node scripts/build.mjs --watch css",
+    "watch": "node scripts/build.mjs --watch",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "format": "prettier --write .",

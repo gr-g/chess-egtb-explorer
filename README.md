@@ -18,13 +18,13 @@ npm run build
 python3 -m http.server --bind 127.0.0.1 --directory dist 8000
 ```
 
-Open <http://127.0.0.1:8000/>. Use `npm run watch-js` and `npm run watch-css` in separate terminals to rebuild bundles as you edit. Rerun `npm run build` after editing `index.html` or the notices. See the [board editor browser checklist](test/board-qa.md) for gesture and promotion checks.
+Open <http://127.0.0.1:8000/>. Run `npm run watch` in a separate terminal to rebuild JavaScript and CSS as you edit. Restart the watcher (or run a fresh build) after editing `index.html` or the notices. See the [board editor browser checklist](test/board-qa.md) for gesture and promotion checks.
 
 ## GitHub Pages
 
 In the repository’s **Settings → Pages**, set **Source** to **GitHub Actions**. The [workflow](.github/workflows/pages.yml) checks and builds on pushes and pull requests, and deploys `dist/` on `main`.
 
-After the first deploy, open <https://gr-g.github.io/chess-egtb-explorer/> and verify that the board and both kings render and that **Frontend source** links to the deployed commit. CSS and JavaScript use relative URLs so they load under `/chess-egtb-explorer/`.
+After the first deploy, open <https://gr-g.github.io/chess-egtb-explorer/> and verify that the board and both kings render and that **Frontend source** links to the deployed commit. Production bundles use relative, content-hashed filenames so assets load under `/chess-egtb-explorer/` and updated pages don't reuse an older bundle from cache.
 
 ## License
 

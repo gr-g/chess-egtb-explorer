@@ -604,7 +604,7 @@ chess-egtb-explorer/
     # assets/) are imported by style.css and bundled by esbuild
   index.html              # source HTML copied to dist with the deployed revision link
   scripts/build.mjs       # esbuild and static files
-  dist/                   # generated HTML, main.min.js, style.min.css, and license notices
+  dist/                   # generated HTML, content-hashed bundles, and license notices
   .github/workflows/pages.yml
 ```
 
@@ -672,8 +672,9 @@ prefetch (an explorer feature) would multiply server load against an
   `?api=http://localhost:44348` to use `chess-egtb-server`. Preserve the
   override when updating `?fen=`. Do not rely on a hosted HTTPS build to
   reach a local HTTP API across browsers.
-- `npm run watch-js` / `npm run watch-css`, plus any static file server on
-  `dist/` (e.g. `python3 -m http.server -d dist`), as with op1.
+- `npm run watch` for JS and CSS, plus any static file server on `dist/`
+  (e.g. `python3 -m http.server -d dist`). Production builds reference
+  bundles by content-hashed filenames to avoid mixing releases in caches.
 - CI: build on every push, and deploy `dist/` to GitHub Pages on `main`,
   using GitHub's standard `upload-pages-artifact` / `deploy-pages` actions.
 
@@ -765,7 +766,7 @@ The goal is the most permissive license our dependencies allow.
 
 The GPL constrains the *combined work*, not each source file. Our own
 source files can carry any GPL-compatible license, while the bundle
-(`main.min.js`, `style.min.css`), which links chessground and chessops, is
+(the generated JS and CSS), which links chessground and chessops, is
 distributed under GPL-3.0-or-later. So:
 
 - **Our source code: the Unlicense**, the same as `chess-egtb`. It is
