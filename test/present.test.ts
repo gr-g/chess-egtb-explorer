@@ -33,6 +33,7 @@ const outcomeCases: {
       heading: 'Win',
       detail: 'White can force a promotion in 9 plies (5 moves).',
       winner: 'white',
+      badge: 'Promotion in 9',
     },
   },
   {
@@ -43,6 +44,7 @@ const outcomeCases: {
       heading: 'Win',
       detail: 'Black can force checkmate in 1 ply (1 move).',
       winner: 'black',
+      badge: 'Mate in 1',
     },
   },
   {
@@ -53,6 +55,7 @@ const outcomeCases: {
       heading: 'Loss',
       detail: 'Black can force a capture in 3 plies (1 move).',
       winner: 'black',
+      badge: 'Capture in 3',
     },
   },
   {
@@ -63,10 +66,11 @@ const outcomeCases: {
       heading: 'Loss',
       detail: 'White can force a promotion in 1 ply.',
       winner: 'white',
+      badge: 'Promotion in 1',
     },
   },
   {
-    name: 'checkmate names the side not to move as the winner',
+    name: 'checkmate shows loss and checkmate badges with the winner color',
     fields: {
       category: 'loss',
       dtc: 0,
@@ -74,19 +78,19 @@ const outcomeCases: {
       checkmate: true,
     },
     turn: 'black',
-    expected: { heading: 'Checkmate', detail: 'White wins.', winner: 'white' },
+    expected: { heading: 'Loss', badge: 'Checkmate', winner: 'white' },
   },
   {
     name: 'stalemate',
     fields: { stalemate: true },
     turn: 'white',
-    expected: { heading: 'Draw', detail: 'Stalemate.' },
+    expected: { heading: 'Draw', badge: 'Stalemate' },
   },
   {
     name: 'insufficient material',
     fields: { insufficient_material: true },
     turn: 'white',
-    expected: { heading: 'Draw', detail: 'Insufficient material.' },
+    expected: { heading: 'Draw', badge: 'Insufficient material' },
   },
   {
     name: 'nonterminal draw',

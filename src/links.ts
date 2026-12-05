@@ -1,7 +1,7 @@
 import type { Setup } from 'chessops/setup';
 import { apiEndpoint } from './api.ts';
 import { setupFen } from './line.ts';
-import { materialKey } from './present.ts';
+
 import { withFen } from './url.ts';
 
 export type PositionLink = { label: string; href: string };
@@ -12,10 +12,6 @@ export function statsUrl(base: URL, selector: string): URL {
   return url;
 }
 
-function statsLink(base: URL, selector: string): PositionLink {
-  return { label: `stats ${selector}`, href: statsUrl(base, selector).href };
-}
-
 export function queryUrl(base: URL, fen: string): URL {
   return withFen(apiEndpoint(base, 'query'), fen);
 }
@@ -24,18 +20,13 @@ export function positionLinks(
   base: URL,
   setup: Setup,
   valid: boolean,
-  table?: string,
-): {
-  external: PositionLink[];
-  query: PositionLink;
-  stats: PositionLink[];
-} {
+): { external: PositionLink[]; query: PositionLink } {
   const fen = setupFen(setup);
   const query = {
-    label: 'query',
+    label: 'Raw JSON',
     href: queryUrl(base, fen).href,
   };
-  if (!valid) return { external: [], query, stats: [] };
+  if (!valid) return { external: [], query };
 
   const compact = encodeURIComponent(fen.replaceAll(' ', '_')).replaceAll(
     '%2F',
@@ -59,11 +50,5 @@ export function positionLinks(
       href: `https://chesstb-explorer.hf.space/#fen=${compact}`,
     },
   ];
-  const stats = [];
-  if (table) {
-    stats.push(statsLink(base, table));
-    const material = materialKey(setup);
-    if (material !== table) stats.push(statsLink(base, material));
-  }
-  return { external, query, stats };
+  return { external, query };
 }

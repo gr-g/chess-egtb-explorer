@@ -10,8 +10,7 @@ import type { VNode } from 'snabbdom';
 import { ApiClient, resolveApiBase } from './api.ts';
 import { Controller } from './ctrl.ts';
 import { bindKeys } from './keys.ts';
-import { currentSetup, setupFen } from './line.ts';
-import { queryUrl } from './links.ts';
+import { currentSetup } from './line.ts';
 import { boardView } from './view/board.ts';
 import { probeStatus, probeView } from './view/probe.ts';
 
@@ -29,7 +28,7 @@ if (mount) {
   const statusBar = document.querySelector<HTMLElement>('#status-bar');
   const status = document.querySelector('#status');
   const about = document.querySelector<HTMLButtonElement>('#status-about');
-  const apiLink = document.querySelector<HTMLAnchorElement>('#status-api');
+
   const sourceHref =
     document.querySelector<HTMLAnchorElement>('#frontend-source')?.href;
   const ctrl = new Controller(api, () => {
@@ -46,7 +45,6 @@ if (mount) {
     const message = probeStatus(ctrl);
     if (status && status.textContent !== message) status.textContent = message;
     if (statusBar) statusBar.inert = ctrl.editorLocked();
-    if (apiLink) apiLink.href = queryUrl(apiBase, setupFen(setup)).href;
   });
   if (about) {
     about.hidden = false;
@@ -56,11 +54,7 @@ if (mount) {
       document.querySelector<HTMLButtonElement>('#tab-about')?.focus();
     });
   }
-  if (apiLink) {
-    apiLink.textContent = `API: ${apiBase.host}`;
-    apiLink.title = 'Raw API response for the current position';
-    apiLink.hidden = false;
-  }
+
   bindKeys(ctrl);
   ctrl.start();
 }

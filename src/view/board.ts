@@ -10,9 +10,10 @@ const roles: Role[] = ['king', 'queen', 'rook', 'bishop', 'knight', 'pawn'];
 const label = (text: string): string => text[0].toUpperCase() + text.slice(1);
 
 function spares(ctrl: Controller, color: Color): VNode {
+  const disabled = ctrl.mode !== 'edit';
   return h(
     'div.spares.cg-wrap',
-    { attrs: { inert: ctrl.editorLocked() } },
+    { class: { disabled }, attrs: { inert: disabled || ctrl.editorLocked() } },
     roles.map((role) => {
       const name = `${label(color)} ${role}`;
       const drag = (event: MouseEvent | TouchEvent) =>
@@ -107,7 +108,7 @@ function promotion(ctrl: Controller): VNode | undefined {
 
 function button(
   text: string,
-  action: () => void,
+  action: (event: MouseEvent) => void,
   attrs: Record<string, string | boolean> = {},
 ): VNode {
   return h(
@@ -118,7 +119,7 @@ function button(
 }
 
 const toolIcons = {
-  flip: 'M3 6h13m-4-4 4 4-4 4M17 14H4m4-4-4 4 4 4',
+  flip: 'M6 3v13m-4-4 4 4 4-4M14 17V4m-4 4 4-4 4 4',
   clear: 'm5 5 10 10M15 5 5 15',
   first: 'M5 4v12m9-10-5 4 5 4',
   prev: 'm12 5-6 5 6 5',
@@ -179,19 +180,17 @@ function toolbar(ctrl: Controller): VNode {
       [
         button(
           'Play',
-          () => ctrl.setMode('play'),
+          (event) => ctrl.setMode('play', { focusBoard: event.detail > 0 }),
           pressed(ctrl.mode === 'play'),
         ),
         button(
           'Edit',
-          () => ctrl.setMode('edit'),
+          (event) => ctrl.setMode('edit', { focusBoard: event.detail > 0 }),
           pressed(ctrl.mode === 'edit'),
         ),
       ],
     ),
-    toolButton('clear', 'Clear', 'Clear board (restore the two kings)', () =>
-      ctrl.clear(),
-    ),
+    toolButton('clear', 'Clear', 'Clear board', () => ctrl.clear()),
   ]);
 }
 
@@ -311,7 +310,7 @@ export function boardView(ctrl: Controller): VNode {
           'gg-EGTB Explorer',
         ),
       ]),
-      h('p', 'Chess endgame tablebase · Depth to conversion'),
+      h('p', 'Chess endgame explorer based on depth to conversion (DTC)'),
     ]),
     toolbar(ctrl),
     spares(ctrl, opposite(ctrl.orientation)),

@@ -54,22 +54,14 @@ const plies = (distance: number): string =>
 export function presentOutcome(
   outcome: Outcome,
   turn: Color,
-): { heading: string; detail: string; winner?: Color } {
-  if (outcome.checkmate) {
-    const winner = opposite(turn);
-    return {
-      heading: 'Checkmate',
-      detail: `${colorName[winner]} wins.`,
-      winner,
-    };
-  }
+): { heading: string; detail?: string; winner?: Color; badge?: string } {
+  if (outcome.checkmate)
+    return { heading: 'Loss', badge: 'Checkmate', winner: opposite(turn) };
   if (outcome.category === 'draw') {
-    const detail = outcome.stalemate
-      ? 'Stalemate.'
-      : outcome.insufficient_material
-        ? 'Insufficient material.'
-        : 'Neither side can force a win.';
-    return { heading: 'Draw', detail };
+    if (outcome.stalemate) return { heading: 'Draw', badge: 'Stalemate' };
+    if (outcome.insufficient_material)
+      return { heading: 'Draw', badge: 'Insufficient material' };
+    return { heading: 'Draw', detail: 'Neither side can force a win.' };
   }
 
   const win = outcome.category === 'win';
@@ -83,11 +75,12 @@ export function presentOutcome(
   const distance = Math.abs(outcome.dtc);
   const moves = win ? Math.ceil(distance / 2) : Math.floor(distance / 2);
   const count = moves ? ` (${moves} ${moves === 1 ? 'move' : 'moves'})` : '';
-  const conversion = conversionLabels[outcome.dtc_type].detail;
+  const conversion = conversionLabels[outcome.dtc_type];
   return {
     heading,
-    detail: `${prefix} ${conversion} in ${plies(distance)}${count}.`,
+    detail: `${prefix} ${conversion.detail} in ${plies(distance)}${count}.`,
     winner,
+    badge: `${conversion.badge} in ${distance}`,
   };
 }
 

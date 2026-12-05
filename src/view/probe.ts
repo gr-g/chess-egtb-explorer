@@ -48,11 +48,15 @@ function outcomeBox(
 ): VNode {
   const table = h('code', result.response.table);
   const outcome = presentOutcome(result.response, result.turn);
+  const badgeColor = outcome.winner ?? 'draw';
   return h('fieldset.outcome-box', { class: { dimmed } }, [
     h('legend', 'Outcome'),
     h('div.outcome-summary', [
-      h(`h2#outcome-title.badge.${outcome.winner ?? 'draw'}`, outcome.heading),
-      h('span.outcome-table', [
+      h('div.outcome-badges', [
+        h(`h2#outcome-title.badge.${badgeColor}`, outcome.heading),
+        outcome.badge ? h(`span.badge.${badgeColor}`, outcome.badge) : null,
+      ]),
+      h('div.outcome-table', [
         canOpenStats
           ? h(
               'button.table-chip',
@@ -76,7 +80,13 @@ function outcomeBox(
         ` · ${result.pieceCount} pieces`,
       ]),
     ]),
-    h('p.outcome-detail', { attrs: { title: dtcExplanation } }, outcome.detail),
+    outcome.detail
+      ? h(
+          'p.outcome-detail',
+          { attrs: { title: dtcExplanation } },
+          outcome.detail,
+        )
+      : null,
   ]);
 }
 
@@ -167,12 +177,7 @@ export function probeView(
     (state.kind === 'skipped' && state.reason === 'invalid') ||
     (state.kind === 'error' &&
       (state.code === 'invalid_position' || state.code === 'invalid_fen'));
-  const links = positionLinks(
-    apiBase,
-    setup,
-    !invalid,
-    state.kind === 'ready' ? state.result.response.table : undefined,
-  );
+  const links = positionLinks(apiBase, setup, !invalid);
   const result =
     state.kind === 'ready'
       ? state.result
@@ -197,7 +202,7 @@ export function probeView(
       links.external.length
         ? linkRow('Analysis and tablebases', '↗', links.external)
         : null,
-      linkRow('gg-EGTB JSON', '{ }', [links.query, ...links.stats]),
+      linkRow('gg-EGTB JSON', '{ }', [links.query]),
     ],
   );
   return h(
@@ -223,8 +228,7 @@ export function probeView(
         ],
         statistics:
           ctrl.tab === 'statistics' ? statisticsView(ctrl, apiBase) : [],
-        about:
-          ctrl.tab === 'about' ? [aboutView(sourceHref, links.query.href)] : [],
+        about: ctrl.tab === 'about' ? [aboutView(sourceHref)] : [],
       }),
     ],
   );

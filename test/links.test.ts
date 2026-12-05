@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseFen } from 'chessops/fen';
-import { positionLinks } from '../src/links.ts';
+import { positionLinks, statsUrl } from '../src/links.ts';
 import { materialKey } from '../src/present.ts';
 
 const pawnFen = '4k3/8/8/8/3pP3/8/8/4K3 b - e3 0 1';
@@ -39,9 +39,10 @@ test('material keys sort pieces in KQRBNP order and start with the side to move'
   assert.equal(materialKey({ ...white, turn: 'black' }), 'KP_KQRRBBNNP');
 });
 
-test('raw links share the configured API origin and path; table names stay canonical', () => {
+test('raw JSON links share the configured API origin and path; table names stay canonical', () => {
   const setup = parseFen('8/8/8/8/8/2K5/6P1/7k b - - 0 1').unwrap();
-  const { query, stats } = positionLinks(local, setup, true, 'K_KPb');
+  const { query } = positionLinks(local, setup, true);
+  assert.equal(query.label, 'Raw JSON');
   const queryUrl = new URL(query.href);
   assert.equal(queryUrl.origin, local.origin);
   assert.equal(queryUrl.pathname, '/ggegtb/query');
@@ -49,29 +50,17 @@ test('raw links share the configured API origin and path; table names stay canon
     queryUrl.searchParams.get('fen'),
     '8/8/8/8/8/2K5/6P1/7k_b_-_-_0_1',
   );
-  assert.deepEqual(
-    stats.map(({ label, href }) => [label, href]),
-    [
-      ['stats K_KPb', 'http://127.0.0.1:44348/ggegtb/stats?tables=K_KPb'],
-      ['stats K_KP', 'http://127.0.0.1:44348/ggegtb/stats?tables=K_KP'],
-    ],
+  assert.equal(
+    statsUrl(local, 'K_KPb').href,
+    'http://127.0.0.1:44348/ggegtb/stats?tables=K_KPb',
   );
-});
-
-test('pawnless material and table selectors use a single link; no table means no stats yet', () => {
-  assert.deepEqual(
-    positionLinks(base, kings, true, 'K_K').stats.map((link) => link.label),
-    ['stats K_K'],
-  );
-  assert.deepEqual(positionLinks(base, kings, true).stats, []);
 });
 
 test('invalid positions retain only their raw query link', () => {
-  const { query, stats, external } = positionLinks(base, kings, false, 'K_K');
+  const { query, external } = positionLinks(base, kings, false);
   assert.equal(
     new URL(query.href).searchParams.get('fen'),
     '4k3/8/8/8/8/8/8/4K3_w_-_-_0_1',
   );
   assert.deepEqual(external, []);
-  assert.deepEqual(stats, []);
 });

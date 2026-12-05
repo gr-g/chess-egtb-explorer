@@ -39,7 +39,7 @@ export type Mode = 'play' | 'edit';
 export class Controller {
   line = newLine(defaultSetup());
   orientation: Color = 'white';
-  mode: Mode = 'play';
+  mode: Mode = 'edit';
   tab: Tab = 'moves';
   pending?: { move: NormalMove; color: Color };
   fenDraft = setupFen(this.line.root);
@@ -87,7 +87,6 @@ export class Controller {
       fen: makeBoardFen(currentSetup(this.line).board),
       autoCastle: false,
       premovable: { enabled: false },
-      draggable: { deleteOnDropOff: true },
       ranksPosition: 'left',
     });
     this.syncBoard();
@@ -119,7 +118,7 @@ export class Controller {
 
   clear(): void {
     if (this.editorLocked()) return;
-    this.mode = 'play';
+    this.mode = 'edit';
     this.reset(defaultSetup());
   }
 
@@ -144,12 +143,15 @@ export class Controller {
     this.redraw();
   }
 
-  setMode(mode: Mode): void {
-    if (this.editorLocked() || this.mode === mode) return;
-    this.mode = mode;
-    this.notice = '';
-    this.syncBoard();
-    this.redraw();
+  setMode(mode: Mode, { focusBoard = false } = {}): void {
+    if (this.editorLocked()) return;
+    if (this.mode !== mode) {
+      this.mode = mode;
+      this.notice = '';
+      this.syncBoard();
+      this.redraw();
+    }
+    if (focusBoard) this.boardElement?.focus({ preventScroll: true });
   }
 
   toggleMode(): void {
@@ -185,6 +187,7 @@ export class Controller {
   dragSpare(piece: Piece, event: MouchEvent): void {
     if (
       this.editorLocked() ||
+      this.mode !== 'edit' ||
       (event.button !== undefined && event.button !== 0) ||
       (event.touches && event.touches.length !== 1)
     )
@@ -336,8 +339,10 @@ export class Controller {
   ): void {
     if (!this.ground) return;
     const position = 'position' in validation ? validation.position : undefined;
+    const mode = this.mode;
+    const editing = mode === 'edit';
     const dests: Dests = new Map();
-    if (this.mode === 'play' && position) {
+    if (!editing && position) {
       for (const [from, targets] of position.allDests()) {
         if (targets.nonEmpty())
           dests.set(makeSquare(from), Array.from(targets, makeSquare));
@@ -353,24 +358,26 @@ export class Controller {
       check: position?.isCheck() ?? false,
       lastMove: last ? [makeSquare(last.from), makeSquare(last.to)] : undefined,
       movable: {
-        free: true,
-        color: 'both',
+        free: editing,
+        color: editing ? 'both' : position?.turn,
         dests,
-        showDests: this.mode === 'play',
+        showDests: !editing,
       },
-      draggable: { enabled: true },
+      draggable: { enabled: true, deleteOnDropOff: editing },
       selectable: { enabled: true },
       drawable: { autoShapes: [] },
       events: {
         // Chessground schedules these callbacks after mutating its board.
         move: (orig, dest) => {
-          if (this.line === line) this.onMove(orig, dest);
+          if (this.line === line && this.mode === mode) this.onMove(orig, dest);
         },
         dropNewPiece: (piece, dest) => {
-          if (this.line === line) this.onDrop(piece, dest);
+          if (editing && this.line === line && this.mode === mode)
+            this.onDrop(piece, dest);
         },
         change: () => {
-          if (this.line === line) this.onBoardChange();
+          if (editing && this.line === line && this.mode === mode)
+            this.onBoardChange();
         },
       },
     });
@@ -407,12 +414,14 @@ export class Controller {
           return;
         }
       }
+      this.syncBoard();
+      return;
     }
     // An edit only changes the two requested squares, even for pawn drags.
     const board = setup.board.clone();
     board.take(from);
     board.set(to, piece);
-    this.commitEdit({ ...setup, board }, `${orig}–${dest} is not a legal move`);
+    this.commitEdit({ ...setup, board });
   }
 
   private onDrop(piece: Piece, dest: Key): void {
@@ -424,7 +433,7 @@ export class Controller {
         board.take(square);
     }
     board.set(parseSquare(dest), piece);
-    this.commitEdit({ ...setup, board }, 'spare piece placed');
+    this.commitEdit({ ...setup, board });
   }
 
   private onBoardChange(): void {
@@ -433,14 +442,10 @@ export class Controller {
     const fen = this.ground.getFen();
     if (fen === makeBoardFen(setup.board)) return;
     const parsed = parseBoardFen(fen);
-    if (parsed.isOk)
-      this.commitEdit({ ...setup, board: parsed.value }, 'piece removed');
+    if (parsed.isOk) this.commitEdit({ ...setup, board: parsed.value });
   }
 
-  private commitEdit(setup: Setup, reason: string): void {
-    const notice =
-      this.mode === 'play' ? `Switched to Edit mode: ${reason}.` : '';
-    this.mode = 'edit';
-    this.reset({ ...setup, epSquare: undefined }, notice);
+  private commitEdit(setup: Setup): void {
+    this.reset({ ...setup, epSquare: undefined });
   }
 }

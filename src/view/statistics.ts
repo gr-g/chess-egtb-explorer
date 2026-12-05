@@ -67,14 +67,18 @@ function recordList(ctrl: Controller, entries: readonly DtcRecord[]): VNode {
 
 function outcomeCounts(totals: StatsTotals, turn: Color): VNode {
   const counts = [
-    { label: `${colorName[turn]} wins`, count: totals.win },
-    { label: 'Draws', count: totals.draw },
-    { label: `${colorName[opposite(turn)]} wins`, count: totals.loss },
+    { label: `${colorName[turn]} wins`, count: totals.win, color: turn },
+    { label: 'Draws', count: totals.draw, color: 'draw' },
+    {
+      label: `${colorName[opposite(turn)]} wins`,
+      count: totals.loss,
+      color: opposite(turn),
+    },
   ];
   return h(
     'dl.stats-counts',
-    counts.map(({ label, count }) =>
-      h('div', [
+    counts.map(({ label, count, color }) =>
+      h(`div.badge.${color}`, [
         h('dt', label),
         h('dd', [
           h('strong', integers.format(count)),
