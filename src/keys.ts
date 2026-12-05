@@ -1,6 +1,7 @@
 export interface Shortcuts {
   editorLocked(): boolean;
   cancelPromotion(): void;
+  playTopMove(): boolean;
   step(delta: number): void;
   first(): void;
   last(): void;
@@ -35,6 +36,16 @@ export function bindKeys(actions: Shortcuts): void {
     )
       return;
     switch (event.key.toLowerCase()) {
+      case ' ':
+        if (
+          event.target instanceof Element &&
+          event.target.closest(
+            'button, a[href], summary, [role=button], [role=tab]',
+          )
+        )
+          return;
+        if (!actions.playTopMove()) return;
+        break;
       case 'arrowleft':
         actions.step(-1);
         break;

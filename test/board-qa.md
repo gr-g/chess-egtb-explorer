@@ -7,3 +7,9 @@ Build and serve the app as described in the [README](../README.md).
 - Apply an unparseable FEN: the input should show an error without changing the board or URL. Apply `8/8/8/8/8/8/8/4K3 w - - 0 1`: the board should load in Edit mode with a missing-king message. Reload the resulting URL to verify the same setup opens.
 - Apply `1r2k3/P7/8/8/8/8/8/4K3 w - - 0 1` and drag a7 to b8. On either orientation the choices should extend from b8 inward. Cancel with Escape, then repeat and cancel by clicking outside the choices: both pieces, the URL, and the empty move line should be restored. Repeat and choose knight: b8 should contain a knight and the line should read `1. axb8=N`.
 - Flip the board at desktop and phone widths. A–H should follow the file order without drifting out of their square corners. Try moving and placing a piece with touch input.
+
+## Probing
+
+- Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1`. Expect `KPb_K`, a win by promotion in 9 plies, and `g4` at the top of Winning moves with a “Promotion in 8” badge. Hover or focus it to show an arrow. Click it to play, then go back and try Space from the board.
+- With a throttled or delayed API, change the position while the last outcome is visible. The old rows should immediately stop accepting clicks, the arrow should disappear, and Space must not play an old move. Change the position again before the first probe finishes; only the latest result should appear.
+- An invalid setup or a position with more than 8 pieces should show a local message without a request. With a local API, try a missing table and a stopped server: the former should show missing data and the latter should offer Retry.

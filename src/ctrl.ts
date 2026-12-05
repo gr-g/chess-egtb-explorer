@@ -9,7 +9,9 @@ import type {
 import { makeBoardFen, parseBoardFen } from 'chessops/fen';
 import type { Setup } from 'chessops/setup';
 import type { Color, NormalMove, Role } from 'chessops/types';
-import { makeSquare, opposite, parseSquare } from 'chessops/util';
+import { isNormal } from 'chessops/types';
+import { makeSquare, opposite, parseSquare, parseUci } from 'chessops/util';
+import type { ApiClient } from './api.ts';
 import {
   currentSetup,
   newLine,
@@ -18,6 +20,8 @@ import {
   setupFen,
   validateSetup,
 } from './line.ts';
+import { Probe } from './probe.ts';
+import type { ProbeResult } from './probe.ts';
 import { defaultSetup, readFen, readSetup, withFen } from './url.ts';
 
 export const promotionRoles = ['queen', 'rook', 'bishop', 'knight'] as const;
@@ -31,13 +35,14 @@ export class Controller {
   fenDraft = setupFen(this.line.root);
   fenError = false;
   notice = '';
-  positionIssue = '';
+  readonly probe: Probe;
   private ground?: Api;
   private boardElement?: HTMLElement;
   private readonly redraw: () => void;
 
-  constructor(redraw: () => void) {
+  constructor(api: ApiClient, redraw: () => void) {
     this.redraw = redraw;
+    this.probe = new Probe(api, redraw);
   }
 
   get turn(): Color {
@@ -171,13 +176,52 @@ export class Controller {
     this.boardElement?.focus();
   }
 
-  play(move: NormalMove): void {
-    if (this.editorLocked()) return;
+  play(move: NormalMove): boolean {
+    if (this.editorLocked()) return false;
     const line = playMove(this.line, move);
-    if (line === this.line) return;
+    if (line === this.line) return false;
     this.line = line;
     this.notice = '';
     this.syncPosition();
+    return true;
+  }
+
+  playProbeMove(result: ProbeResult, uci: string): boolean {
+    if (!this.canUseResult(result)) return false;
+    const move = parseUci(uci);
+    if (!move || !isNormal(move) || !this.play(move)) return false;
+    this.boardElement?.focus({ preventScroll: true });
+    return true;
+  }
+
+  playTopMove(): boolean {
+    const state = this.probe.state;
+    if (state.kind !== 'ready' || !state.result.response.moves.length)
+      return false;
+    return this.playProbeMove(state.result, state.result.response.moves[0].uci);
+  }
+
+  highlightProbeMove(result: ProbeResult, uci?: string): void {
+    if (!this.canUseResult(result)) return;
+    const move = uci ? parseUci(uci) : undefined;
+    this.ground?.setAutoShapes(
+      move && isNormal(move)
+        ? [
+            {
+              orig: makeSquare(move.from),
+              dest: makeSquare(move.to),
+              brush: 'green',
+            },
+          ]
+        : [],
+    );
+  }
+
+  private canUseResult(result: ProbeResult): boolean {
+    const state = this.probe.state;
+    return (
+      !this.editorLocked() && state.kind === 'ready' && state.result === result
+    );
   }
 
   private loadFen(fen: string): boolean {
@@ -203,15 +247,17 @@ export class Controller {
     const fen = setupFen(setup);
     this.fenDraft = fen;
     this.fenError = false;
-    this.positionIssue =
-      'error' in validation
-        ? `Invalid position: ${validation.error}`
-        : setup.board.occupied.size() > 8
-          ? 'Not covered: the tablebase supports up to 8 pieces.'
-          : '';
     history.replaceState(null, '', withFen(new URL(location.href), fen));
     this.syncBoard(setup, validation);
-    this.redraw();
+    const pieceCount = setup.board.occupied.size();
+    if ('error' in validation)
+      this.probe.skip('invalid', `Invalid position: ${validation.error}`);
+    else if (pieceCount > 8)
+      this.probe.skip(
+        'not_covered',
+        'Not covered: the tablebase supports up to 8 pieces.',
+      );
+    else this.probe.update({ fen, turn: setup.turn, pieceCount });
   }
 
   private syncBoard(
@@ -244,6 +290,7 @@ export class Controller {
       },
       draggable: { enabled: true },
       selectable: { enabled: true },
+      drawable: { autoShapes: [] },
       events: {
         // Chessground schedules these callbacks after mutating its board.
         move: (orig, dest) => {
@@ -280,6 +327,7 @@ export class Controller {
               movable: { color: undefined },
               draggable: { enabled: false },
               selectable: { enabled: false },
+              drawable: { autoShapes: [] },
             });
             this.redraw();
             return;

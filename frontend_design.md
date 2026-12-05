@@ -1,8 +1,8 @@
 # gg-EGTB frontend: design and implementation plan
 
 Status: design agreed (see [§12](#12-decisions)). The API changes in §4.1 and
-§4.2 are implemented in the sibling `chess-egtb` repository; Railway
-deployment still needs verification. This frontend lives in
+§4.2 are implemented in the sibling `chess-egtb` repository and verified
+on Railway. This frontend lives in
 `gr-g/chess-egtb-explorer` and will be served at
 `https://gr-g.github.io/chess-egtb-explorer/`.
 
@@ -508,8 +508,11 @@ links use the current table or material selector:
 
 The external links appear as one row under the move lists (↗ icon). The
 API links appear as a second row (`{ }` icon), as op1 does with its "JSON"
-link. Links are hidden for invalid positions, except the API position link,
-which is useful for seeing the error.
+link. They open separately from the explorer to preserve the move line.
+Links are hidden for invalid positions, except the API position link,
+which is useful for seeing the error. Stats links only appear after a
+successful probe of the current position. Until the Statistics tab is
+implemented, the outcome table chip links to raw table stats.
 
 ## 9. Visual style: "light Qt"
 
@@ -588,6 +591,7 @@ chess-egtb-explorer/
     ctrl.ts               # Ctrl: state (line, mode, flipped, tab), actions, chessground wiring
     line.ts               # pure Line model: play/reset/back/forward/position()
     api.ts                # typed client: query(), stats(), error mapping, retry, cache
+    probe.ts              # active probe, stale result, retry, status and timing
     present.ts            # pure: outcome text, move grouping, badge labels, material key
     links.ts              # pure: external and API URLs
     url.ts                # ?fen= read/write, relaxed FEN parsing
@@ -669,8 +673,8 @@ prefetch (an explorer feature) would multiply server load against an
 
 - The API base is a build-time constant (`https://chess-egtb-production.up.railway.app`).
   For development, serve the frontend locally and open it with
-  `?api=http://localhost:44348` to use `chess-egtb-server`. Preserve the
-  override when updating `?fen=`. Do not rely on a hosted HTTPS build to
+  `?api=http://localhost:44348` to use `chess-egtb-server`. Only HTTP(S)
+  loopback addresses are accepted. Preserve the override when updating `?fen=`. Do not rely on a hosted HTTPS build to
   reach a local HTTP API across browsers.
 - `npm run watch` for JS and CSS, plus any static file server on `dist/`
   (e.g. `python3 -m http.server -d dist`). Production builds reference
@@ -691,7 +695,7 @@ UI before moving on to links, polish, and statistics.
 2. ✅ `table` field on `/query` and `/outcome` (§4.2); README response
    example and server tests updated.
 3. Optional, not done: `Cache-Control` (§4.3).
-4. ⏳ Deploy to Railway; verify with
+4. ✅ Deployed to Railway; verify with
    `curl -D - 'https://chess-egtb-production.up.railway.app/query?fen=8/8/8/8/8/2K5/6P1/7k_w_-_-'`
    (expect `access-control-allow-origin: *` and `"table":"KPb_K"`).
 
@@ -803,6 +807,6 @@ against the project's simplicity goal. We don't recommend it.
 | Distance convention in move badges | Distance after the move (successor's `\|dtc\|`), as on Lichess/syzygy/op1 (§7.2) |
 | Tabs vs. one scrolling page | Tabs: *Moves*, *Statistics*, *About* (§5) |
 | History | `replaceState` with our own back/forward (§6.4) |
-| API changes | CORS header and `table` field: implemented in `chess-egtb`; verify on Railway (§4) |
+| API changes | CORS header and `table` field: implemented in `chess-egtb` and verified on Railway (§4) |
 | Default and Clear | Kings on e1 and e8, White to move, no castling rights (§6.2) |
 | Promotion | Board-aligned overlay modeled on `maia-local`; cancel leaves the line unchanged (§6.2) |

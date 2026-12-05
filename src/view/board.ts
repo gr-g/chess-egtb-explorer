@@ -239,7 +239,7 @@ function fenForm(ctrl: Controller): VNode {
 
 export function boardView(ctrl: Controller): VNode {
   const overlay = promotion(ctrl);
-  return h('div#editor', [
+  return h('div.board-editor', [
     h('header', { attrs: { inert: ctrl.editorLocked() } }, [
       h('h1', [
         h(
@@ -287,10 +287,5 @@ export function boardView(ctrl: Controller): VNode {
     spares(ctrl, ctrl.orientation),
     navigation(ctrl),
     fenForm(ctrl),
-    h(
-      'p.status',
-      { attrs: { role: 'status' } },
-      [ctrl.notice, ctrl.positionIssue].filter(Boolean).join(' ') || 'Ready',
-    ),
   ]);
 }
