@@ -13,3 +13,9 @@ Build and serve the app as described in the [README](../README.md).
 - Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1`. Expect `KPb_K`, a win by promotion in 9 plies, and `g4` at the top of Winning moves with a “Promotion in 8” badge. Hover or focus it to show an arrow. Click it to play, then go back and try Space from the board.
 - With a throttled or delayed API, change the position while the last outcome is visible. The old rows should immediately stop accepting clicks, the arrow should disappear, and Space must not play an old move. Change the position again before the first probe finishes; only the latest result should appear.
 - An invalid setup or a position with more than 8 pieces should show a local message without a request. With a local API, try a missing table and a stopped server: the former should show missing data and the latter should offer Retry.
+
+## Layout and keyboard
+
+- Resize through 719 px and 720 px. The outcome should stay above the tabs and move from below the editor to its right. At 320 px, check for horizontal overflow; the FEN input should still fit beside Apply.
+- Tab into the tab strip. Left/Right should wrap between tabs, and Home/End should select the first/last tab without navigating the move line. Tab again to enter the selected panel. The board and URL should not change. Activating About in the status bar should focus its tab; following the page title should return to the default position on Moves.
+- At phone width, drag a board piece and a spare piece, then trigger promotion on a flipped board. Choose a piece by touch or use Tab and Enter on the picker.

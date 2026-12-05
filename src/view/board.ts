@@ -117,12 +117,50 @@ function button(
   );
 }
 
+const toolIcons = {
+  flip: 'M3 6h13m-4-4 4 4-4 4M17 14H4m4-4-4 4 4 4',
+  clear: 'm5 5 10 10M15 5 5 15',
+  first: 'M5 4v12m9-10-5 4 5 4',
+  prev: 'm12 5-6 5 6 5',
+  next: 'm8 5 6 5-6 5',
+  last: 'M15 4v12m-9-10 5 4-5 4',
+};
+
+function toolButton(
+  icon: keyof typeof toolIcons,
+  label: string,
+  title: string,
+  action: () => void,
+  disabled = false,
+): VNode {
+  return h(
+    'button.tool-button',
+    {
+      attrs: { type: 'button', 'aria-label': label, title, disabled },
+      on: { click: action },
+    },
+    [
+      h(
+        'svg.tool-icon',
+        {
+          attrs: {
+            viewBox: '0 0 20 20',
+            'aria-hidden': 'true',
+            focusable: 'false',
+          },
+        },
+        [h('path', { attrs: { d: toolIcons[icon] } })],
+      ),
+    ],
+  );
+}
+
 function toolbar(ctrl: Controller): VNode {
   const pressed = (value: boolean) => ({ 'aria-pressed': String(value) });
   return h('div.board-toolbar', { attrs: { inert: ctrl.editorLocked() } }, [
-    button('Flip', () => ctrl.flip(), { title: 'Flip board (F)' }),
+    toolButton('flip', 'Flip', 'Flip board (F)', () => ctrl.flip()),
     h(
-      'div.button-group',
+      'div.button-group.button-strip',
       { attrs: { role: 'group', 'aria-label': 'Side to move' } },
       [
         button('White to move', () => ctrl.setTurn('white'), {
@@ -136,7 +174,7 @@ function toolbar(ctrl: Controller): VNode {
       ],
     ),
     h(
-      'div.button-group',
+      'div.button-group.button-strip',
       { attrs: { role: 'group', 'aria-label': 'Board mode' } },
       [
         button(
@@ -151,7 +189,9 @@ function toolbar(ctrl: Controller): VNode {
         ),
       ],
     ),
-    button('Clear', () => ctrl.clear(), { title: 'Reset to the two kings' }),
+    toolButton('clear', 'Clear', 'Clear board (restore the two kings)', () =>
+      ctrl.clear(),
+    ),
   ]);
 }
 
@@ -168,27 +208,35 @@ function navigation(ctrl: Controller): VNode {
     'nav.board-navigation',
     { attrs: { 'aria-label': 'Move line', inert: ctrl.editorLocked() } },
     [
-      h('div.button-group', [
-        button('⏮', () => ctrl.first(), {
-          'aria-label': 'First position',
-          title: 'First position (Home)',
-          disabled: cursor === 0,
-        }),
-        button('◀', () => ctrl.step(-1), {
-          'aria-label': 'Previous position',
-          title: 'Previous position (←)',
-          disabled: cursor === 0,
-        }),
-        button('▶', () => ctrl.step(1), {
-          'aria-label': 'Next position',
-          title: 'Next position (→)',
-          disabled: cursor === moves.length,
-        }),
-        button('⏭', () => ctrl.last(), {
-          'aria-label': 'Last position',
-          title: 'Last position (End)',
-          disabled: cursor === moves.length,
-        }),
+      h('div.button-group.navigation-tools', [
+        toolButton(
+          'first',
+          'First position',
+          'First position (Home)',
+          () => ctrl.first(),
+          cursor === 0,
+        ),
+        toolButton(
+          'prev',
+          'Previous position',
+          'Previous position (←)',
+          () => ctrl.step(-1),
+          cursor === 0,
+        ),
+        toolButton(
+          'next',
+          'Next position',
+          'Next position (→)',
+          () => ctrl.step(1),
+          cursor === moves.length,
+        ),
+        toolButton(
+          'last',
+          'Last position',
+          'Last position (End)',
+          () => ctrl.last(),
+          cursor === moves.length,
+        ),
       ]),
       h('ol.move-line', items),
     ],
@@ -256,7 +304,7 @@ export function boardView(ctrl: Controller): VNode {
                 )
                   return;
                 event.preventDefault();
-                ctrl.clear();
+                ctrl.home();
               },
             },
           },

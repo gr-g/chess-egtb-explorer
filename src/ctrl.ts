@@ -22,6 +22,7 @@ import {
 } from './line.ts';
 import { Probe } from './probe.ts';
 import type { ProbeResult } from './probe.ts';
+import type { Tab } from './tabs.ts';
 import { defaultSetup, readFen, readSetup, withFen } from './url.ts';
 
 export const promotionRoles = ['queen', 'rook', 'bishop', 'knight'] as const;
@@ -31,6 +32,7 @@ export class Controller {
   line = newLine(defaultSetup());
   orientation: Color = 'white';
   mode: Mode = 'play';
+  tab: Tab = 'moves';
   pending?: { move: NormalMove; color: Color };
   fenDraft = setupFen(this.line.root);
   fenError = false;
@@ -102,6 +104,19 @@ export class Controller {
     if (this.editorLocked()) return;
     this.mode = 'play';
     this.reset(defaultSetup());
+  }
+
+  home(): void {
+    if (this.editorLocked()) return;
+    this.tab = 'moves';
+    this.clear();
+  }
+
+  selectTab(tab: Tab): void {
+    if (this.editorLocked() || this.tab === tab) return;
+    this.tab = tab;
+    this.ground?.setAutoShapes([]);
+    this.redraw();
   }
 
   flip(): void {
@@ -220,7 +235,10 @@ export class Controller {
   private canUseResult(result: ProbeResult): boolean {
     const state = this.probe.state;
     return (
-      !this.editorLocked() && state.kind === 'ready' && state.result === result
+      !this.editorLocked() &&
+      this.tab === 'moves' &&
+      state.kind === 'ready' &&
+      state.result === result
     );
   }
 

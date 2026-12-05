@@ -12,6 +12,10 @@ function statsLink(base: URL, selector: string): PositionLink {
   return { label: `stats ${selector}`, href: url.href };
 }
 
+export function queryUrl(base: URL, fen: string): URL {
+  return withFen(apiEndpoint(base, 'query'), fen);
+}
+
 export function positionLinks(
   base: URL,
   setup: Setup,
@@ -25,7 +29,7 @@ export function positionLinks(
   const fen = setupFen(setup);
   const query = {
     label: 'query',
-    href: withFen(apiEndpoint(base, 'query'), fen).href,
+    href: queryUrl(base, fen).href,
   };
   if (!valid) return { external: [], query, stats: [] };
 

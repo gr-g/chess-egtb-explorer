@@ -342,7 +342,7 @@ fifty-move rule) and are normalized to `0 1`.
 |---|---|
 | ← / → | Back / forward |
 | Home / End | Start / end of line |
-| Space | Play the top move |
+| Space | Play the top move while the Moves tab is active |
 | F | Flip board |
 | E | Toggle Play/Edit |
 | W / B | White / Black to move |
@@ -531,10 +531,11 @@ and a status bar.
 | `--base` | `#ffffff` | Inputs, list rows, board frame |
 | `--alt-base` | `#f7f7f7` | Alternating list rows |
 | `--text` | `#1e1e1e` | Text |
-| `--text-disabled` | `#9a9a9a` | Disabled / stale content |
+| `--text-disabled` | `#757575` | Disabled / stale content |
 | `--mid` | `#b8b8b8` | Frame and button borders |
 | `--dark` | `#8f8f8f` | Pressed button borders |
-| `--highlight` | `#308cc6` | Selection, focus ring, hovered list row |
+| `--highlight` | `#308cc6` | Focus ring |
+| `--selection` | `#206996` | Selected or hovered rows; dark enough for white text |
 | `--highlighted-text` | `#ffffff` | Text on highlight |
 | `--draw-bg` | `#757575` | Draw badges (syzygy) |
 | white/black win badge | `#fff`/`#000` with a 1 px border | As syzygy |
@@ -556,10 +557,12 @@ as on syzygy. The board sits in a 1 px sunken frame.
   ring, and a red border when invalid.
 - **Group boxes**: `<fieldset>` + `<legend>`, which map directly to
   `QGroupBox`, with the title set into the top frame line. Rows are
-  `QListView`-like: alternating backgrounds, `--highlight` background with
+  `QListView`-like: alternating backgrounds, `--selection` background with
   white text on hover/focus, and the badge right-aligned.
 - **Tabs**: `QTabWidget`-like raised tabs. The selected tab merges into
-  the panel below it.
+  the panel below it. Left/Right wraps inside the tab strip and Home/End
+  selects the first/last tab. Statistics and About get their full content
+  in phase 6.
 - **Status bar**: a bottom strip with a top border, small text and
   separators between sections, as in `QStatusBar`.
 - **Loading**: no spinner. Show `Probing…` immediately and keep the

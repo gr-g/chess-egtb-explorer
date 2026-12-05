@@ -1,12 +1,13 @@
 import { h } from 'snabbdom';
 import type { VNode } from 'snabbdom';
+import type { Setup } from 'chessops/setup';
 import type { Controller } from '../ctrl.ts';
-import { currentSetup } from '../line.ts';
 import { positionLinks } from '../links.ts';
 import type { PositionLink } from '../links.ts';
 import { dtcExplanation, groupMoves, presentOutcome } from '../present.ts';
 import type { PresentedMove } from '../present.ts';
 import type { ProbeResult, ProbeState } from '../probe.ts';
+import { tabView } from './tabs.ts';
 
 function openLink(
   link: PositionLink,
@@ -40,30 +41,26 @@ function linkRow(label: string, icon: string, links: PositionLink[]): VNode {
   );
 }
 
-function outcomeBox(result: ProbeResult, tableStats?: PositionLink): VNode {
+function outcomeBox(
+  result: ProbeResult,
+  dimmed: boolean,
+  tableStats?: PositionLink,
+): VNode {
   const table = h('code', result.response.table);
   const outcome = presentOutcome(result.response, result.turn);
-  return h(
-    'section.outcome-box',
-    { attrs: { 'aria-labelledby': 'outcome-title' } },
-    [
-      h('div.outcome-summary', [
-        h(
-          `h2#outcome-title.badge.${outcome.winner ?? 'draw'}`,
-          outcome.heading,
-        ),
-        h('span.outcome-table', [
+  return h('fieldset.outcome-box', { class: { dimmed } }, [
+    h('legend', 'Outcome'),
+    h('div.outcome-summary', [
+      h(`h2#outcome-title.badge.${outcome.winner ?? 'draw'}`, outcome.heading),
+      h('span.outcome-table', [
+        h('span.table-chip', [
           tableStats ? openLink(tableStats, table) : table,
-          ` · ${result.pieceCount} pieces`,
         ]),
+        ` · ${result.pieceCount} pieces`,
       ]),
-      h(
-        'p.outcome-detail',
-        { attrs: { title: dtcExplanation } },
-        outcome.detail,
-      ),
-    ],
-  );
+    ]),
+    h('p.outcome-detail', { attrs: { title: dtcExplanation } }, outcome.detail),
+  ]);
 }
 
 function moveRow(
@@ -99,17 +96,16 @@ function moveRow(
   ]);
 }
 
-function resultView(
+function moveGroups(
   ctrl: Controller,
   result: ProbeResult,
   enabled: boolean,
   dimmed: boolean,
-  tableStats?: PositionLink,
 ): VNode {
   const groups = groupMoves(result.response.moves, result.turn);
   const top = groups[0]?.moves[0];
   return h('div.probe-result', { class: { dimmed } }, [
-    outcomeBox(result, tableStats),
+    ...(groups.length ? [] : [h('p.tab-message', 'No legal moves.')]),
     ...groups.map((group) =>
       h(
         'fieldset.move-group',
@@ -129,24 +125,20 @@ function resultView(
 }
 
 function messageBox(message: string, retry?: () => void): VNode {
-  return h(
-    'section.outcome-box',
-    { attrs: { 'aria-labelledby': 'outcome-title' } },
-    [
-      h('h2#outcome-title', 'Outcome'),
-      h('p.outcome-detail', message),
-      retry
-        ? h(
-            'button',
-            { attrs: { type: 'button' }, on: { click: retry } },
-            'Retry',
-          )
-        : null,
-    ],
-  );
+  return h('fieldset.outcome-box', [
+    h('legend', 'Outcome'),
+    h('p.outcome-detail', message),
+    retry
+      ? h(
+          'button',
+          { attrs: { type: 'button' }, on: { click: retry } },
+          'Retry',
+        )
+      : null,
+  ]);
 }
 
-export function probeView(ctrl: Controller, apiBase: URL): VNode {
+export function probeView(ctrl: Controller, apiBase: URL, setup: Setup): VNode {
   const state = ctrl.probe.state;
   const enabled = !ctrl.editorLocked();
   const invalid =
@@ -155,50 +147,71 @@ export function probeView(ctrl: Controller, apiBase: URL): VNode {
       (state.code === 'invalid_position' || state.code === 'invalid_fen'));
   const links = positionLinks(
     apiBase,
-    currentSetup(ctrl.line),
+    setup,
     !invalid,
     state.kind === 'ready' ? state.result.response.table : undefined,
   );
-  let content: VNode;
-  switch (state.kind) {
-    case 'ready':
-      content = resultView(ctrl, state.result, enabled, false, links.stats[0]);
-      break;
-    case 'pending':
-      content = state.previous
-        ? resultView(ctrl, state.previous, false, state.dimmed)
-        : messageBox(state.busy ? 'Server busy, retrying…' : 'Probing…');
-      break;
-    case 'error':
-      content = messageBox(
-        state.message,
-        state.retry && enabled ? () => ctrl.probe.retry() : undefined,
+  const result =
+    state.kind === 'ready'
+      ? state.result
+      : state.kind === 'pending'
+        ? state.previous
+        : undefined;
+  const dimmed = state.kind === 'pending' && state.dimmed;
+  const outcome = result
+    ? outcomeBox(result, dimmed, links.stats[0])
+    : messageBox(
+        state.kind === 'error' || state.kind === 'skipped'
+          ? state.message
+          : statusText(state),
+        state.kind === 'error' && state.retry && enabled
+          ? () => ctrl.probe.retry()
+          : undefined,
       );
-      break;
-    case 'skipped':
-      content = messageBox(state.message);
-      break;
-    case 'idle':
-      content = messageBox('Waiting for a position.');
-      break;
-  }
+  const positionNav = h(
+    'nav.position-links',
+    { attrs: { 'aria-label': 'Links for this position' } },
+    [
+      links.external.length
+        ? linkRow('Analysis and tablebases', '↗', links.external)
+        : null,
+      linkRow('gg-EGTB JSON', '{ }', [links.query, ...links.stats]),
+    ],
+  );
   return h(
     'div.probe-panel',
     {
       attrs: { inert: !enabled, 'aria-busy': String(state.kind === 'pending') },
     },
     [
-      content,
-      h(
-        'nav.position-links',
-        { attrs: { 'aria-label': 'Links for this position' } },
-        [
-          links.external.length
-            ? linkRow('Analysis and tablebases', '↗', links.external)
-            : null,
-          linkRow('gg-EGTB JSON', '{ }', [links.query, ...links.stats]),
+      outcome,
+      tabView(ctrl, {
+        moves: [
+          ...(result
+            ? [
+                moveGroups(
+                  ctrl,
+                  result,
+                  enabled && state.kind === 'ready',
+                  dimmed,
+                ),
+              ]
+            : []),
+          positionNav,
         ],
-      ),
+        statistics: [
+          h('p.tab-message', 'In-app statistics are not available yet.'),
+          ...(links.stats.length
+            ? [linkRow('Raw statistics', '{ }', links.stats)]
+            : []),
+        ],
+        about: [
+          h(
+            'p.tab-message',
+            'Explore chess endgames with gg-EGTB. Depth to conversion counts plies to mate, capture, or promotion.',
+          ),
+        ],
+      }),
     ],
   );
 }
@@ -218,10 +231,8 @@ function statusText(state: ProbeState): string {
   }
 }
 
-export function probeStatus(ctrl: Controller): VNode {
-  return h(
-    'p.status',
-    { attrs: { role: 'status' } },
-    [ctrl.notice, statusText(ctrl.probe.state)].filter(Boolean).join(' · '),
-  );
+export function probeStatus(ctrl: Controller): string {
+  return [ctrl.notice, statusText(ctrl.probe.state)]
+    .filter(Boolean)
+    .join(' · ');
 }
