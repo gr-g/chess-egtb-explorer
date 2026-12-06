@@ -55,12 +55,28 @@ export function presentOutcome(
   outcome: Outcome,
   turn: Color,
 ): { heading: string; detail?: string; winner?: Color; badge?: string } {
-  if (outcome.checkmate)
-    return { heading: 'Loss', badge: 'Checkmate', winner: opposite(turn) };
+  if (outcome.checkmate) {
+    const winner = opposite(turn);
+    return {
+      heading: 'Loss',
+      badge: 'Checkmate',
+      detail: `${colorName[winner]} wins.`,
+      winner,
+    };
+  }
   if (outcome.category === 'draw') {
-    if (outcome.stalemate) return { heading: 'Draw', badge: 'Stalemate' };
+    if (outcome.stalemate)
+      return {
+        heading: 'Draw',
+        badge: 'Stalemate',
+        detail: `${colorName[opposite(turn)]} has stalemated ${turn}.`,
+      };
     if (outcome.insufficient_material)
-      return { heading: 'Draw', badge: 'Insufficient material' };
+      return {
+        heading: 'Draw',
+        badge: 'Insufficient material',
+        detail: 'Checkmate is impossible.',
+      };
     return { heading: 'Draw', detail: 'Neither side can force a win.' };
   }
 
@@ -76,9 +92,19 @@ export function presentOutcome(
   const moves = win ? Math.ceil(distance / 2) : Math.floor(distance / 2);
   const count = moves ? ` (${moves} ${moves === 1 ? 'move' : 'moves'})` : '';
   const conversion = conversionLabels[outcome.dtc_type];
+  const converter = distance % 2 === 1 ? turn : opposite(turn);
+  let event = conversion.detail;
+  let ending = '.';
+  if (converter !== winner && outcome.dtc_type !== 'checkmate') {
+    event =
+      outcome.dtc_type === 'capture'
+        ? 'a capture of its own piece'
+        : `a promotion of a ${converter} pawn`;
+    ending = ' to reach a winning position.';
+  }
   return {
     heading,
-    detail: `${prefix} ${conversion.detail} in ${plies(distance)}${count}.`,
+    detail: `${prefix} ${event} in ${plies(distance)}${count}${ending}`,
     winner,
     badge: `${conversion.badge} in ${distance}`,
   };

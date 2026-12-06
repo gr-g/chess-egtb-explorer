@@ -16,7 +16,7 @@ Build and serve the app as described in the [README](../README.md).
 ## Probing
 
 - Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1`. Expect `KPb_K`, a “Promotion in 9” outcome badge with the distance explained in plies below it, and `g4` at the top of Winning moves with a “Promotion in 8” badge. The outcome badges should be on the left and the table name and piece count on the right. Hover or focus it to show an arrow. Click it to play, then go back and try Space from the board.
-- For checkmate, stalemate, and insufficient material, verify the Outcome panel shows two badges: “Loss” + “Checkmate”, “Draw” + “Stalemate”, or “Draw” + “Insufficient material”. The first badge should be bold and no detail sentence should appear.
+- For checkmate, stalemate, and insufficient material, verify the Outcome panel shows two badges: “Loss” + “Checkmate”, “Draw” + “Stalemate”, or “Draw” + “Insufficient material”. The first badge should be bold. Below the badges, expect “White wins.”, “White has stalemated black.” (swap colors as appropriate), or “Checkmate is impossible.”, respectively.
 - With a throttled or delayed API, change the position while the last outcome is visible. The old rows should immediately stop accepting clicks, the arrow should disappear, and Space must not play an old move. Change the position again before the first probe finishes; only the latest result should appear.
 - An invalid setup or a position with more than 8 pieces should show a local message without a request. With a local API, try a missing table and a stopped server: the former should show missing data and the latter should offer Retry.
 

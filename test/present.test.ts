@@ -48,12 +48,48 @@ const outcomeCases: {
     },
   },
   {
-    name: 'loss rounds the winning side’s move count down',
+    name: 'loss with a conversion by the winner keeps the shorter detail',
+    fields: { category: 'loss', dtc: -4, dtc_type: 'capture' },
+    turn: 'white',
+    expected: {
+      heading: 'Loss',
+      detail: 'Black can force a capture in 4 plies (2 moves).',
+      winner: 'black',
+      badge: 'Capture in 4',
+    },
+  },
+  {
+    name: 'even win DTC identifies the captured piece as the winner’s own',
+    fields: { category: 'win', dtc: 4, dtc_type: 'capture' },
+    turn: 'white',
+    expected: {
+      heading: 'Win',
+      detail:
+        'White can force a capture of its own piece in 4 plies (2 moves) to reach a winning position.',
+      winner: 'white',
+      badge: 'Capture in 4',
+    },
+  },
+  {
+    name: 'even win DTC identifies the pawn as the loser’s',
+    fields: { category: 'win', dtc: 4, dtc_type: 'promotion' },
+    turn: 'white',
+    expected: {
+      heading: 'Win',
+      detail:
+        'White can force a promotion of a black pawn in 4 plies (2 moves) to reach a winning position.',
+      winner: 'white',
+      badge: 'Promotion in 4',
+    },
+  },
+  {
+    name: 'odd loss DTC counts only the winner’s moves before the loser converts',
     fields: { category: 'loss', dtc: -3, dtc_type: 'capture' },
     turn: 'white',
     expected: {
       heading: 'Loss',
-      detail: 'Black can force a capture in 3 plies (1 move).',
+      detail:
+        'Black can force a capture of its own piece in 3 plies (1 move) to reach a winning position.',
       winner: 'black',
       badge: 'Capture in 3',
     },
@@ -61,11 +97,12 @@ const outcomeCases: {
   {
     name: 'an immediate conversion by the loser omits the zero move count',
     fields: { category: 'loss', dtc: -1, dtc_type: 'promotion' },
-    turn: 'black',
+    turn: 'white',
     expected: {
       heading: 'Loss',
-      detail: 'White can force a promotion in 1 ply.',
-      winner: 'white',
+      detail:
+        'Black can force a promotion of a white pawn in 1 ply to reach a winning position.',
+      winner: 'black',
       badge: 'Promotion in 1',
     },
   },
@@ -78,19 +115,32 @@ const outcomeCases: {
       checkmate: true,
     },
     turn: 'black',
-    expected: { heading: 'Loss', badge: 'Checkmate', winner: 'white' },
+    expected: {
+      heading: 'Loss',
+      badge: 'Checkmate',
+      detail: 'White wins.',
+      winner: 'white',
+    },
   },
   {
     name: 'stalemate',
     fields: { stalemate: true },
     turn: 'white',
-    expected: { heading: 'Draw', badge: 'Stalemate' },
+    expected: {
+      heading: 'Draw',
+      badge: 'Stalemate',
+      detail: 'Black has stalemated white.',
+    },
   },
   {
     name: 'insufficient material',
     fields: { insufficient_material: true },
     turn: 'white',
-    expected: { heading: 'Draw', badge: 'Insufficient material' },
+    expected: {
+      heading: 'Draw',
+      badge: 'Insufficient material',
+      detail: 'Checkmate is impossible.',
+    },
   },
   {
     name: 'nonterminal draw',

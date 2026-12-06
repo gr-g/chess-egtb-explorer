@@ -407,15 +407,18 @@ positive for wins and negative for losses.
 |---|---|---|
 | Win, `dtc = n` | **Win** (badge in the winning side's colour) | "[Winning colour] can force checkmate / a capture / a promotion in *n* plies (*⌈n/2⌉* moves)." |
 | Loss, `dtc = -n` | **Loss** | "[Winning colour] can force … in *n* plies (*⌊n/2⌋* moves)." |
-| Checkmate (`checkmate`, `dtc = 0`) | **Checkmate** | "[Winning colour] wins." |
-| Stalemate | **Draw** | "Stalemate." |
-| Insufficient material | **Draw** | "Insufficient material." |
+| Checkmate (`checkmate`, `dtc = 0`) | **Loss** + Checkmate | "[Winning colour] wins." |
+| Stalemate | **Draw** + Stalemate | "[Side that just moved] has stalemated [side to move]." |
+| Insufficient material | **Draw** + Insufficient material | "Checkmate is impossible." |
 | Draw | **Draw** | "Neither side can force a win." |
 
 The winner is the side to move for a win, and the opposite side for a
 loss or checkmate. "Moves" counts the winning side's moves; DTC counts
 plies. Omit the parenthetical when it would say zero moves (an immediate
-conversion by the losing side). The DTC tooltip explains that the winner
+conversion by the losing side). When the losing side makes the conversion
+(even DTC for a win, odd DTC for a loss), the detail specifies a capture of
+one of the winner's own pieces or a promotion of the loser's pawn, and ends
+with "to reach a winning position." The DTC tooltip explains that the winner
 minimizes plies to a conversion that preserves the win, while the loser
 maximizes them. At equal distance wins prefer checkmate, then capture,
 then promotion; losses reverse that preference. The fifty-move rule is ignored.
