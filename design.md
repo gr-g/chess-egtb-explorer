@@ -127,15 +127,15 @@ Two columns at viewport widths of 720 px or more, one column below. The
 following sketch is illustrative.
 
 ```text
-┌──────────────────────────────────────┬───────────────────────────────────────────┐
-│ gg-EGTB Explorer                     │ ┌ Outcome ─────────────────────────────┐ │
-│ Chess endgame explorer · DTC         │ │ [Win] [Promotion in 9]                │ │
-│                                      │ │ KPb_K · 3 pieces                      │ │
+┌──────────────────────────────────────┬──────────────────────────────────────────┐
+│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────────────────────────┐ │
+│                                      │ │ [Win] [Promotion in 9]               │ │
+│                                      │ │ KPb_K · 3 pieces                     │ │
 │ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion          │ │
-│ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).                 │ │
-│                                      │ └───────────────────────────────────────┘ │
-│                                      │                                           │
-│   ♚ ♛ ♜ ♝ ♞ ♟        ← spare pieces  │ [ Moves ][ Statistics ][ About ]          │
+│ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).                │ │
+│                                      │ └──────────────────────────────────────┘ │
+│                                      │                                          │
+│   ♚ ♛ ♜ ♝ ♞ ♟        ← spare pieces  │ [ Moves ][ Statistics ][ About ]         │
 │ ┌──────────────────────────────┐     │ ┌ Winning moves (2) ───────────────────┐ │
 │ │                              │     │ │ g4                 [Promotion in 8]  │ │
 │ │                              │     │ │ g3                 [Promotion in 10] │ │
@@ -145,12 +145,12 @@ following sketch is illustrative.
 │ └──────────────────────────────┘     │ │ Kc2                         [Draw]   │ │
 │   ♔ ♕ ♖ ♗ ♘ ♙                        │ │ …                                    │ │
 │                                      │ └──────────────────────────────────────┘ │
-│ [⏮][◀][▶][⏭]  1. g4 Kh2 2. g5 …     │                                           │
-│ FEN [8/8/8/… w - - 0 1] [Apply]      │ ↗ Lichess · Syzygy · op1 · ChessTB        │
-│                                      │ { } Raw JSON                              │
-├──────────────────────────────────────┴───────────────────────────────────────────┤
-│ Ready · 42 ms                         Frontend source · Tablebase project · About │
-└──────────────────────────────────────────────────────────────────────────────────┘
+│ [⏮][◀][▶][⏭]  1. g4 Kh2 2. g5 …      │                                          │
+│ FEN [8/8/8/… w - - 0 1] [Apply]      │ ↗ Lichess · Syzygy · op1 · ChessTB       │
+│                                      │ { } Raw JSON                             │
+├──────────────────────────────────────┴──────────────────────────────────────────┤
+│ Ready · 42 ms                       Frontend source · Tablebase project · About │
+└─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 Left column, top to bottom:
