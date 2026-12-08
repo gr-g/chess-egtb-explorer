@@ -11,7 +11,7 @@ import { ApiClient, resolveApiBase } from './api.ts';
 import { Controller } from './ctrl.ts';
 import { bindKeys } from './keys.ts';
 import { currentSetup } from './line.ts';
-import { boardView } from './view/board.ts';
+import { boardView, fenForm } from './view/board.ts';
 import { probeStatus, probeView } from './view/probe.ts';
 
 const mount = document.querySelector('#editor');
@@ -39,6 +39,7 @@ if (mount) {
         h('div.explorer-layout', [
           boardView(ctrl),
           probeView(ctrl, apiBase, setup, sourceHref),
+          fenForm(ctrl),
         ]),
       ]),
     );

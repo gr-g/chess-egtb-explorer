@@ -49,7 +49,7 @@ function outcomeBox(
   const table = h('code', result.response.table);
   const outcome = presentOutcome(result.response, result.turn);
   const badgeColor = outcome.winner ?? 'draw';
-  return h('fieldset.outcome-box', { class: { dimmed } }, [
+  return h('fieldset.outcome-box.has-result', { class: { dimmed } }, [
     h('legend.outcome-legend', [
       h('span.outcome-legend-row', [
         h('span', 'Outcome'),
@@ -133,7 +133,7 @@ function moveGroups(
 ): VNode {
   const groups = groupMoves(result.response.moves, result.turn);
   const top = groups[0]?.moves[0];
-  return h('div.probe-result', { class: { dimmed } }, [
+  return h('div.probe-result', { key: result.fen, class: { dimmed } }, [
     ...(groups.length ? [] : [h('p.tab-message', 'No legal moves.')]),
     ...groups.map((group) =>
       h(

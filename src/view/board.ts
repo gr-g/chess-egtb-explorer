@@ -206,6 +206,22 @@ function toolbar(ctrl: Controller): VNode {
   ]);
 }
 
+function revealCurrentMove(list: HTMLElement, cursor: number): void {
+  if (list.scrollWidth <= list.clientWidth) return;
+  if (!cursor) {
+    list.scrollLeft = 0;
+    return;
+  }
+  const move = list.children[cursor - 1];
+  if (!move) return;
+  const bounds = list.getBoundingClientRect();
+  const left = bounds.left + list.clientLeft;
+  const right = left + list.clientWidth;
+  const item = move.getBoundingClientRect();
+  if (item.left < left) list.scrollLeft += item.left - left;
+  else if (item.right > right) list.scrollLeft += item.right - right;
+}
+
 function navigation(ctrl: Controller): VNode {
   const { cursor, moves } = ctrl.line;
   const items = moves.map((_, i) =>
@@ -249,12 +265,30 @@ function navigation(ctrl: Controller): VNode {
           cursor === moves.length,
         ),
       ]),
-      h('ol.move-line', items),
+      h(
+        'ol.move-line',
+        {
+          attrs: { 'data-cursor': String(cursor) },
+          hook: {
+            insert: ({ elm }) => {
+              if (elm instanceof HTMLElement) revealCurrentMove(elm, cursor);
+            },
+            postpatch: (old, { elm }) => {
+              if (
+                elm instanceof HTMLElement &&
+                old.data?.attrs?.['data-cursor'] !== String(cursor)
+              )
+                revealCurrentMove(elm, cursor);
+            },
+          },
+        },
+        items,
+      ),
     ],
   );
 }
 
-function fenForm(ctrl: Controller): VNode {
+export function fenForm(ctrl: Controller): VNode {
   return h(
     'form.fen-form',
     {
@@ -344,6 +378,5 @@ export function boardView(ctrl: Controller): VNode {
     ]),
     spares(ctrl, ctrl.orientation),
     navigation(ctrl),
-    fenForm(ctrl),
   ]);
 }
