@@ -107,25 +107,41 @@ function promotion(ctrl: Controller): VNode | undefined {
 }
 
 function button(
-  text: string,
+  content: string | VNode[],
   action: (event: MouseEvent) => void,
   attrs: Record<string, string | boolean> = {},
 ): VNode {
   return h(
     'button',
     { attrs: { type: 'button', ...attrs }, on: { click: action } },
-    text,
+    content,
   );
 }
 
 const toolIcons = {
   flip: 'M6 3v13m-4-4 4 4 4-4M14 17V4m-4 4 4-4 4 4',
+  play: 'M6 4l10 6-10 6z',
+  edit: 'M4 12.5l9-9a1.4 1.4 0 0 1 2 0l1.5 1.5a1.4 1.4 0 0 1 0 2l-9 9L3 17zM11.5 5l3.5 3.5',
   clear: 'm5 5 10 10M15 5 5 15',
   first: 'M5 4v12m9-10-5 4 5 4',
   prev: 'm12 5-6 5 6 5',
   next: 'm8 5 6 5-6 5',
   last: 'M15 4v12m-9-10 5 4-5 4',
 };
+
+function toolIcon(icon: keyof typeof toolIcons): VNode {
+  return h(
+    'svg.tool-icon',
+    {
+      attrs: {
+        viewBox: '0 0 20 20',
+        'aria-hidden': 'true',
+        focusable: 'false',
+      },
+    },
+    [h('path', { attrs: { d: toolIcons[icon] } })],
+  );
+}
 
 function toolButton(
   icon: keyof typeof toolIcons,
@@ -140,57 +156,53 @@ function toolButton(
       attrs: { type: 'button', 'aria-label': label, title, disabled },
       on: { click: action },
     },
-    [
-      h(
-        'svg.tool-icon',
-        {
-          attrs: {
-            viewBox: '0 0 20 20',
-            'aria-hidden': 'true',
-            focusable: 'false',
-          },
-        },
-        [h('path', { attrs: { d: toolIcons[icon] } })],
-      ),
-    ],
+    [toolIcon(icon)],
   );
 }
 
 function toolbar(ctrl: Controller): VNode {
   const pressed = (value: boolean) => ({ 'aria-pressed': String(value) });
   return h('div.board-toolbar', { attrs: { inert: ctrl.editorLocked() } }, [
-    toolButton('flip', 'Flip', 'Flip board (F)', () => ctrl.flip()),
-    h(
-      'div.button-group.button-strip',
-      { attrs: { role: 'group', 'aria-label': 'Side to move' } },
-      [
-        button('White to move', () => ctrl.setTurn('white'), {
-          ...pressed(ctrl.turn === 'white'),
-          title: 'White to move (W)',
-        }),
-        button('Black to move', () => ctrl.setTurn('black'), {
-          ...pressed(ctrl.turn === 'black'),
-          title: 'Black to move (B)',
-        }),
-      ],
-    ),
-    h(
-      'div.button-group.button-strip',
-      { attrs: { role: 'group', 'aria-label': 'Board mode' } },
-      [
-        button(
-          'Play',
-          (event) => ctrl.setMode('play', { focusBoard: event.detail > 0 }),
-          pressed(ctrl.mode === 'play'),
+    h('div.button-group', [
+      toolButton('flip', 'Flip', 'Flip board (F)', () => ctrl.flip()),
+      h(
+        'div.button-group.button-strip',
+        { attrs: { role: 'group', 'aria-label': 'Board mode' } },
+        (['play', 'edit'] as const).map((mode) =>
+          button(
+            [toolIcon(mode), h('span', label(mode))],
+            (event) => ctrl.setMode(mode, { focusBoard: event.detail > 0 }),
+            pressed(ctrl.mode === mode),
+          ),
         ),
-        button(
-          'Edit',
-          (event) => ctrl.setMode('edit', { focusBoard: event.detail > 0 }),
-          pressed(ctrl.mode === 'edit'),
-        ),
-      ],
-    ),
-    toolButton('clear', 'Clear', 'Clear board', () => ctrl.clear()),
+      ),
+    ]),
+    h('div.button-group', [
+      h(
+        'div.button-group.button-strip.turn-buttons',
+        { attrs: { role: 'group', 'aria-label': 'Side to move' } },
+        (['white', 'black'] as const).map((color) => {
+          const name = `${label(color)} to move`;
+          return button(
+            [
+              h(
+                'span.turn-icon.cg-wrap',
+                { attrs: { 'aria-hidden': 'true' } },
+                [h(`piece.${color}.king`)],
+              ),
+              h('span.turn-label', name),
+            ],
+            () => ctrl.setTurn(color),
+            {
+              ...pressed(ctrl.turn === color),
+              'aria-label': name,
+              title: `${name} (${color[0].toUpperCase()})`,
+            },
+          );
+        }),
+      ),
+      toolButton('clear', 'Clear', 'Clear board', () => ctrl.clear()),
+    ]),
   ]);
 }
 

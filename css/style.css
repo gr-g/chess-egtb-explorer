@@ -144,6 +144,29 @@ button:where(
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  column-gap: 12px;
+}
+
+.board-toolbar .button-strip > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.turn-icon {
+  inline-size: 18px;
+  block-size: 18px;
+}
+
+@media (max-width: 719px) {
+  .turn-buttons > button {
+    min-inline-size: var(--control-height);
+  }
+
+  .turn-label {
+    display: none;
+  }
 }
 
 .button-strip {
@@ -245,7 +268,8 @@ button:where(
 }
 
 .spare piece,
-.promotion-choice piece {
+.promotion-choice piece,
+.turn-icon piece {
   inset: 0;
   width: 100%;
   height: 100%;

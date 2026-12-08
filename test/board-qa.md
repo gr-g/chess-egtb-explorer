@@ -23,6 +23,7 @@ Build and serve the app as described in the [README](../README.md).
 ## Layout and keyboard
 
 - Resize through 719 px and 720 px. The outcome should stay above the tabs and move from below the editor to its right. At 320 px, check for horizontal overflow; the FEN input should still fit beside Apply.
+- Check that Flip and Play/Edit appear together before the king buttons and Clear, with extra space between the two groups. At desktop width, the king buttons should show text; at phone width, they should show only the kings while keeping their accessible names. Activate both and check that the pressed state follows the side to move.
 - Tab into the tab strip. Left/Right should wrap between tabs, and Home/End should select the first/last tab without navigating the move line. Tab again to enter the selected panel. The board and URL should not change. Activating About in the status bar should focus its tab; following the page title should return to the default position in Edit mode on Moves.
 - With a ready result in Moves, click Play or Edit with the mouse, then press Space. It should play the top move. Activate a mode button with Space or Enter instead: focus should stay on that button and the board should not play a move.
 - At phone width, drag a board piece in Play, then switch to Edit to place a spare piece. Return to Play and trigger promotion on a flipped board. Choose a piece by touch or use Tab and Enter on the picker.

@@ -131,8 +131,8 @@ following sketch is illustrative.
 │ gg-EGTB Explorer                     │ ┌ Outcome ─────────────────────────────┐ │
 │ Chess endgame explorer · DTC         │ │ [Win] [Promotion in 9]                │ │
 │                                      │ │ KPb_K · 3 pieces                      │ │
-│ [⇅] [White to move | Black to move]  │ │ White can force a promotion          │ │
-│     [ Play | Edit ] [✕]              │ │ in 9 plies (5 moves).                 │ │
+│ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion          │ │
+│ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).                 │ │
 │                                      │ └───────────────────────────────────────┘ │
 │                                      │                                           │
 │   ♚ ♛ ♜ ♝ ♞ ♟        ← spare pieces  │ [ Moves ][ Statistics ][ About ]          │
@@ -156,8 +156,9 @@ following sketch is illustrative.
 Left column, top to bottom:
 
 1. Title (returns to the default position on the Moves tab; see §5.2).
-2. **Board toolbar**: flip; White/Black to move (exclusive pair); Play/Edit
-   (exclusive pair); Clear (icon button).
+2. **Board toolbar**: Flip and Play/Edit in one group; White/Black to move
+   and Clear in another. The side-to-move buttons use king icons and hide
+   their visible labels at phone widths.
 3. Spare pieces for the colour at the top of the board, then the board, then
    spare pieces for the colour at the bottom. The trays are visible but
    disabled in Play mode.
