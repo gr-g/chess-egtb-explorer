@@ -128,9 +128,9 @@ following sketch is illustrative.
 
 ```text
 ┌──────────────────────────────────────┬──────────────────────────────────────────┐
-│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────────────────────────┐ │
-│                                      │ │ [Win] [Promotion in 9]               │ │
-│                                      │ │ KPb_K · 3 pieces                     │ │
+│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────── KPb K · 3 pieces ┐ │
+│                                      │ │ [Win]               [Promotion in 9] │ │
+│                                      │ │                                      │ │
 │ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion          │ │
 │ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).                │ │
 │                                      │ └──────────────────────────────────────┘ │
@@ -358,8 +358,8 @@ minimizes plies to a conversion that preserves the win, while the loser
 maximizes them. At equal distance wins prefer checkmate, then capture,
 then promotion; losses reverse that preference. The fifty-move rule is ignored.
 
-The right side of the box shows the table name from the probe response
-(e.g. `KPb_K`) and the piece count. The table chip opens Statistics; at the
+The top border shows the table name with spaces instead of underscores
+(e.g. `KPb K`) and the piece count, opposite “Outcome”. The table name opens Statistics; at the
 default FEN, that tab shows piece-count records instead (§6.3).
 
 ### 6.2 Move groups
@@ -513,7 +513,7 @@ as on syzygy. The board sits in a 1 px sunken frame.
   separators between sections, as in `QStatusBar`.
 - **Loading**: no spinner. Show `Probing…` immediately and keep the
   previous results visible to avoid layout jumps. Disable stale move
-  buttons, hover/focus arrows, the Space shortcut, and the stale table chip
+  buttons, hover/focus arrows, the Space shortcut, and the stale table-name link
   immediately. Dim stale content only after 150 ms to avoid flicker on
   fast probes. On a validation or probe failure, replace the stale result
   with the error state.

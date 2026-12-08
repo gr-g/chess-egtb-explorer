@@ -411,15 +411,12 @@ button:where(
   gap: 6px;
 }
 
-.outcome-summary,
-.outcome-badges {
+.outcome-summary {
   flex-wrap: wrap;
 }
 
-.outcome-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.outcome-summary > span.badge {
+  margin-inline-start: auto;
 }
 
 .outcome-box h2 {
@@ -427,22 +424,28 @@ button:where(
   font-size: 1em;
 }
 
-button.table-chip:not([hidden]) {
-  min-block-size: min(var(--control-height), 32px);
+.outcome-legend {
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 100%;
+}
+
+.outcome-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.outcome-legend-row::after {
+  content: '';
+  flex: 1;
+  border-block-start: 1px solid var(--mid);
 }
 
 .outcome-table {
-  margin-inline-start: auto;
+  order: 1;
   overflow-wrap: anywhere;
   text-align: end;
-}
-
-.table-chip {
-  display: inline-block;
-  padding: 1px 5px;
-  border: 1px solid var(--mid);
-  border-radius: 3px;
-  background: var(--base);
 }
 
 .outcome-detail {
@@ -704,6 +707,7 @@ button.table-chip:not([hidden]) {
   border-inline-start: 1px solid var(--mid);
 }
 
+.outcome-table .link-button,
 .status-bar .link-button {
   min-block-size: 0;
   padding: 0;

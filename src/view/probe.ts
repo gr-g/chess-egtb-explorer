@@ -46,39 +46,41 @@ function outcomeBox(
   dimmed: boolean,
   canOpenStats: boolean,
 ): VNode {
-  const table = h('code', result.response.table);
+  const table = h('code', result.response.table.replaceAll('_', ' '));
   const outcome = presentOutcome(result.response, result.turn);
   const badgeColor = outcome.winner ?? 'draw';
   return h('fieldset.outcome-box', { class: { dimmed } }, [
-    h('legend', 'Outcome'),
-    h('div.outcome-summary', [
-      h('div.outcome-badges', [
-        h(`h2#outcome-title.badge.${badgeColor}`, outcome.heading),
-        outcome.badge ? h(`span.badge.${badgeColor}`, outcome.badge) : null,
-      ]),
-      h('div.outcome-table', [
-        canOpenStats
-          ? h(
-              'button.table-chip',
-              {
-                attrs: {
-                  type: 'button',
-                  title: `Statistics for ${result.response.table}`,
-                },
-                on: {
-                  click: () => {
-                    ctrl.selectTab('statistics');
-                    document
-                      .querySelector<HTMLButtonElement>('#tab-statistics')
-                      ?.focus();
+    h('legend.outcome-legend', [
+      h('span.outcome-legend-row', [
+        h('span', 'Outcome'),
+        h('span.outcome-table', [
+          canOpenStats
+            ? h(
+                'button.link-button',
+                {
+                  attrs: {
+                    type: 'button',
+                    title: `Statistics for ${result.response.table}`,
+                  },
+                  on: {
+                    click: () => {
+                      ctrl.selectTab('statistics');
+                      document
+                        .querySelector<HTMLButtonElement>('#tab-statistics')
+                        ?.focus();
+                    },
                   },
                 },
-              },
-              [table],
-            )
-          : h('span.table-chip', [table]),
-        ` · ${result.pieceCount} pieces`,
+                [table],
+              )
+            : table,
+          ` · ${result.pieceCount} pieces`,
+        ]),
       ]),
+    ]),
+    h('div.outcome-summary', [
+      h(`h2#outcome-title.badge.${badgeColor}`, outcome.heading),
+      outcome.badge ? h(`span.badge.${badgeColor}`, outcome.badge) : null,
     ]),
     outcome.detail
       ? h(
