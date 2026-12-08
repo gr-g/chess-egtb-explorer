@@ -713,6 +713,9 @@ button:where(
   padding: 0;
   border: 0;
   background: transparent;
+}
+
+.status-bar .link-button {
   text-decoration: underline;
 }
 

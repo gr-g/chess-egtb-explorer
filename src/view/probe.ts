@@ -46,7 +46,7 @@ function outcomeBox(
   dimmed: boolean,
   canOpenStats: boolean,
 ): VNode {
-  const table = h('code', result.response.table.replaceAll('_', ' '));
+  const table = h('code', result.response.table);
   const outcome = presentOutcome(result.response, result.turn);
   const badgeColor = outcome.winner ?? 'draw';
   return h('fieldset.outcome-box', { class: { dimmed } }, [

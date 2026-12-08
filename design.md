@@ -128,7 +128,7 @@ following sketch is illustrative.
 
 ```text
 ┌──────────────────────────────────────┬──────────────────────────────────────────┐
-│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────── KPb K · 3 pieces ┐ │
+│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────── KPb_K · 3 pieces ┐ │
 │                                      │ │ [Win]               [Promotion in 9] │ │
 │                                      │ │                                      │ │
 │ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion          │ │
@@ -358,9 +358,9 @@ minimizes plies to a conversion that preserves the win, while the loser
 maximizes them. At equal distance wins prefer checkmate, then capture,
 then promotion; losses reverse that preference. The fifty-move rule is ignored.
 
-The top border shows the table name with spaces instead of underscores
-(e.g. `KPb K`) and the piece count, opposite “Outcome”. The table name opens Statistics; at the
-default FEN, that tab shows piece-count records instead (§6.3).
+The top border shows the table name (e.g. `KPb_K`) and the piece count,
+opposite “Outcome”. The table name opens Statistics; at the default FEN,
+that tab shows piece-count records instead (§6.3).
 
 ### 6.2 Move groups
 
