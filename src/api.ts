@@ -40,6 +40,7 @@ export interface StatsTotals {
 export interface DtcRecord {
   epd: string;
   ply: number;
+  table?: string;
 }
 
 export class ApiError extends Error {
@@ -251,7 +252,9 @@ function isDtcRecord(value: unknown): value is DtcRecord {
   return (
     isRecord(value) &&
     typeof value.epd === 'string' &&
-    isNonnegativeInteger(value.ply)
+    isNonnegativeInteger(value.ply) &&
+    (value.table === undefined ||
+      (typeof value.table === 'string' && value.table.trim() !== ''))
   );
 }
 

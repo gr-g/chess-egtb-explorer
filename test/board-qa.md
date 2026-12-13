@@ -30,6 +30,6 @@ Build and serve the app as described in the [README](../README.md).
 
 ## Statistics and About
 
-- On the default board, open Statistics and check the longest wins for 3, 4, 5, and 6 pieces. Clicking a record should load that position and open Moves. Until you open Statistics, there should be no `/stats` requests.
+- On the default board, open Statistics and check the longest wins for 3, 4, 5, and 6 pieces. Each position should have a chip before its EPD matching the record's `table` in Raw JSON, if present. Clicking a record should load that position and open Moves. Until you open Statistics, there should be no `/stats` requests.
 - Apply `8/8/8/8/8/2K5/6P1/7k w - - 0 1` and click the outcome table name. Check that both `KPb_K` and `KP_K` appear with outcome counts and clickable record positions. Switch to Black to move and verify the table, material, and outcome labels change. Reopening Statistics for a cached selector should not make another request.
 - Use a local API with incomplete stats to check that availability is shown as “X of Y tables” rather than zero outcomes. A long record list should scroll without moving its Raw JSON link. Check that About links to the same source revision as the status bar and that Licenses opens the rendered Markdown on GitHub.

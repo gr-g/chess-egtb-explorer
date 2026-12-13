@@ -27,37 +27,44 @@ function formatBytes(bytes: number): string {
   return `${decimals.format(bytes)} ${units[unit]}`;
 }
 
-function recordList(ctrl: Controller, entries: readonly DtcRecord[]): VNode {
+function recordList(
+  ctrl: Controller,
+  entries: readonly DtcRecord[],
+  showTable = false,
+): VNode {
   return h(
     'ul.stats-records',
     entries.map((record) => {
       const parsed = readSetup(record.epd);
-      const position = h('code', record.epd);
-      const distance = `${integers.format(record.ply)} ${record.ply === 1 ? 'ply' : 'plies'}`;
-      return h('li', { key: record.epd }, [
-        parsed
-          ? h(
-              'a',
-              {
-                attrs: {
-                  href: withFen(new URL(location.href), setupFen(parsed.setup))
-                    .href,
-                },
-                on: {
-                  click: (event: MouseEvent) => {
-                    if (
-                      event.ctrlKey ||
-                      event.metaKey ||
-                      event.shiftKey ||
-                      event.altKey
-                    )
-                      return;
-                    if (ctrl.openRecord(record.epd)) event.preventDefault();
-                  },
+      const epd = h('code', record.epd);
+      const position = parsed
+        ? h(
+            'a',
+            {
+              attrs: {
+                href: withFen(new URL(location.href), setupFen(parsed.setup))
+                  .href,
+              },
+              on: {
+                click: (event: MouseEvent) => {
+                  if (
+                    event.ctrlKey ||
+                    event.metaKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  )
+                    return;
+                  if (ctrl.openRecord(record.epd)) event.preventDefault();
                 },
               },
-              position,
-            )
+            },
+            epd,
+          )
+        : epd;
+      const distance = `${integers.format(record.ply)} ${record.ply === 1 ? 'ply' : 'plies'}`;
+      return h('li', { key: record.epd }, [
+        showTable && record.table
+          ? h('span', [h('span.badge', record.table), ' ', position])
           : position,
         h('span.stats-distance', distance),
       ]);
@@ -159,7 +166,7 @@ function entriesView(
   }
   if (recordsOnly) {
     return totals.longest_dtc_win.length
-      ? [recordList(ctrl, totals.longest_dtc_win)]
+      ? [recordList(ctrl, totals.longest_dtc_win, true)]
       : [h('p.tab-message', 'No winning positions.')];
   }
   return positionTotals(ctrl, totals);

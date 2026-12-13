@@ -421,13 +421,14 @@ When `totals` is present, it supplies:
 - `win`, `draw`, and `loss` counts and percentages over `unique_positions`
   (no percentages if there are no positions). The tab labels wins and
   losses by colour relative to the side to move in the current position.
-- `longest_dtc_win` and `longest_dtc_loss`, arrays of `{ epd, ply }`.
+- `longest_dtc_win` and `longest_dtc_loss`, arrays of `{ epd, ply, table }`.
   Each record shows the distance and links to its position if parseable.
 - `bytes` and `num_frames`, shown alongside a link to the raw JSON.
 
 At the default FEN (§5.2), _Statistics_ instead loads `/stats?tables=N`
 for 3, 4, 5 and 6 pieces without waiting for a position probe. It shows only
-the longest wins for each piece count, not aggregate outcome counts.
+the longest wins for each piece count, not aggregate outcome counts. Each
+record shows a chip with its table name before the EPD if available.
 Opening a record loads its position as a new line and switches to Moves.
 
 ### 6.4 About tab

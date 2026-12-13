@@ -12,7 +12,10 @@ const totals: StatsTotals = {
   draw: 0,
   loss: 0,
 
-  longest_dtc_win: [{ epd: '8/8/8/8/8/2K5/6P1/7k w - -', ply: 0 }],
+  longest_dtc_win: [
+    { epd: '8/8/8/8/8/2K5/6P1/7k w - -', ply: 0, table: 'KPb_K' },
+    { epd: '8/8/8/8/8/2K5/P7/7k w - -', ply: 0 },
+  ],
   longest_dtc_loss: [],
 };
 const complete = {
@@ -91,6 +94,8 @@ test('malformed stats responses are rejected and never cached', async () => {
     withTotals({ longest_dtc_win: [{ epd: 12, ply: 0 }] }),
     withTotals({ longest_dtc_loss: [{ epd: 'position', ply: -1 }] }),
     withTotals({ longest_dtc_loss: [{ epd: 'position' }] }),
+    withTotals({ longest_dtc_win: [{ epd: 'position', ply: 1, table: 12 }] }),
+    withTotals({ longest_dtc_loss: [{ epd: 'position', ply: 1, table: ' ' }] }),
   ];
   const responses = [
     new Response('not JSON'),
