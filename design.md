@@ -128,12 +128,12 @@ following sketch is illustrative.
 
 ```text
 ┌──────────────────────────────────────┬──────────────────────────────────────────┐
-│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ─────────── KPb_K · 3 pieces ┐ │
-│                                      │ │ [Win]               [Promotion in 9] │ │
-│                                      │ │                                      │ │
-│ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion          │ │
-│ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).                │ │
-│                                      │ └──────────────────────────────────────┘ │
+│ gg-EGTB - Chess Tablebase Explorer   │ ┌ Outcome ───────────────────┐┌ Table ─┐ │
+│                                      │ │ [Win]     [Promotion in 9] ││ KPb_K  │ │
+│                                      │ │                            ││        │ │
+│ [⇅] [▶ Play | ✎ Edit]                │ │ White can force a promotion││        │ │
+│ [♔ White | ♚ Black] [✕]              │ │ in 9 plies (5 moves).      ││        │ │
+│                                      │ └────────────────────────────┘└────────┘ │
 │                                      │                                          │
 │   ♚ ♛ ♜ ♝ ♞ ♟        ← spare pieces  │ [ Moves ][ Statistics ][ About ]         │
 │ ┌──────────────────────────────┐     │ ┌ Winning moves (2) ───────────────────┐ │
@@ -171,9 +171,9 @@ Left column, top to bottom:
 
 Right column:
 
-1. **Outcome box**: always visible. It shows the result, a one-line
-   explanation (§6.1), and, after a successful probe, the table name as a
-   chip that opens Statistics.
+1. **Outcome box**: always visible. It shows the result and a short
+   explanation (§6.1). After a successful probe, a separate **Table** box
+   to its right shows the table name, which opens Statistics.
 2. **Tab bar**: _Moves_ (default), _Statistics_, _About_. Tabs are a
    deviation from syzygy's single scrolling page, but they keep the move
    lists at the top, which matters on short screens, and they fit the
@@ -187,9 +187,9 @@ Right column:
 `Server busy, retrying…`); Frontend source, Tablebase project and About
 on the right. It replaces op1's full-page spinner.
 
-On narrow screens (one column) the order is: board column, outcome box,
-tabs. The board takes the available content width up to 560 px, with no
-minimum board width. At desktop widths the left column uses
+On narrow screens (one column) the order is: board column, outcome and
+Table boxes, tabs. The board takes the available content width up to
+560 px, with no minimum board width. At desktop widths the left column uses
 `clamp(280px, min(42vw, 100vh - 260px), 560px)`, capped at half the grid's
 width. The board width rounds down to a multiple of 8 px where CSS
 `round()` is supported.
@@ -358,9 +358,9 @@ minimizes plies to a conversion that preserves the win, while the loser
 maximizes them. At equal distance wins prefer checkmate, then capture,
 then promotion; losses reverse that preference. The fifty-move rule is ignored.
 
-The top border shows the table name (e.g. `KPb_K`) and the piece count,
-opposite “Outcome”. The table name opens Statistics; at the default FEN,
-that tab shows piece-count records instead (§6.3).
+The separate **Table** box shows the canonical table name (e.g. `KPb_K`)
+without a piece count. The table name opens Statistics; at the default
+FEN, that tab shows piece-count records instead (§6.3).
 
 ### 6.2 Move groups
 

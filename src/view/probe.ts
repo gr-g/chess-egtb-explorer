@@ -40,44 +40,11 @@ function linkRow(label: string, icon: string, links: PositionLink[]): VNode {
   );
 }
 
-function outcomeBox(
-  ctrl: Controller,
-  result: ProbeResult,
-  dimmed: boolean,
-  canOpenStats: boolean,
-): VNode {
-  const table = h('code', result.response.table);
+function outcomeBox(result: ProbeResult): VNode {
   const outcome = presentOutcome(result.response, result.turn);
   const badgeColor = outcome.winner ?? 'draw';
-  return h('fieldset.outcome-box.has-result', { class: { dimmed } }, [
-    h('legend.outcome-legend', [
-      h('span.outcome-legend-row', [
-        h('span', 'Outcome'),
-        h('span.outcome-table', [
-          canOpenStats
-            ? h(
-                'button.link-button',
-                {
-                  attrs: {
-                    type: 'button',
-                    title: `Statistics for ${result.response.table}`,
-                  },
-                  on: {
-                    click: () => {
-                      ctrl.selectTab('statistics');
-                      document
-                        .querySelector<HTMLButtonElement>('#tab-statistics')
-                        ?.focus();
-                    },
-                  },
-                },
-                [table],
-              )
-            : table,
-          ` · ${result.pieceCount} pieces`,
-        ]),
-      ]),
-    ]),
+  return h('fieldset.outcome-box.has-result', [
+    h('legend', 'Outcome'),
     h('div.outcome-summary', [
       h(`h2#outcome-title.badge.${badgeColor}`, outcome.heading),
       outcome.badge ? h(`span.badge.${badgeColor}`, outcome.badge) : null,
@@ -89,6 +56,34 @@ function outcomeBox(
           outcome.detail,
         )
       : null,
+  ]);
+}
+
+function tableBox(
+  ctrl: Controller,
+  tableName: string,
+  canOpenStats: boolean,
+): VNode {
+  const table = h('code', tableName);
+  return h('fieldset.table-box', [
+    h('legend', 'Table'),
+    canOpenStats
+      ? h(
+          'button.link-button',
+          {
+            attrs: { type: 'button', title: `Statistics for ${tableName}` },
+            on: {
+              click: () => {
+                ctrl.selectTab('statistics');
+                document
+                  .querySelector<HTMLButtonElement>('#tab-statistics')
+                  ?.focus();
+              },
+            },
+          },
+          [table],
+        )
+      : table,
   ]);
 }
 
@@ -188,7 +183,14 @@ export function probeView(
         : undefined;
   const dimmed = state.kind === 'pending' && state.dimmed;
   const outcome = result
-    ? outcomeBox(ctrl, result, dimmed, enabled && state.kind === 'ready')
+    ? h('div.outcome-row', { class: { dimmed } }, [
+        outcomeBox(result),
+        tableBox(
+          ctrl,
+          result.response.table,
+          enabled && state.kind === 'ready',
+        ),
+      ])
     : messageBox(
         state.kind === 'error' || state.kind === 'skipped'
           ? state.message

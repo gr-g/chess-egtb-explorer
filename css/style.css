@@ -385,7 +385,14 @@ button:where(
   color: var(--invalid);
 }
 
+.outcome-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+}
+
 .outcome-box,
+.table-box,
 .move-group {
   min-inline-size: 0;
   margin: 0 0 9px;
@@ -394,11 +401,17 @@ button:where(
   border-radius: 3px;
 }
 
-.outcome-box {
+.outcome-box,
+.table-box {
   background: var(--alt-base);
 }
 
+.table-box {
+  text-align: center;
+}
+
 .outcome-box legend,
+.table-box legend,
 .move-group legend {
   padding-inline: 5px;
   font-weight: 600;
@@ -423,30 +436,6 @@ button:where(
 .outcome-box h2 {
   margin: 0;
   font-size: 1em;
-}
-
-.outcome-legend {
-  box-sizing: border-box;
-  inline-size: 100%;
-  max-inline-size: 100%;
-}
-
-.outcome-legend-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.outcome-legend-row::after {
-  content: '';
-  flex: 1;
-  border-block-start: 1px solid var(--mid);
-}
-
-.outcome-table {
-  order: 1;
-  overflow-wrap: anywhere;
-  text-align: end;
 }
 
 .outcome-detail {
@@ -639,7 +628,7 @@ button:where(
   cursor: default;
 }
 
-.outcome-box.dimmed,
+.outcome-row.dimmed,
 .dimmed .probe-move,
 .dimmed .move-group legend {
   color: var(--text-disabled);
@@ -708,7 +697,7 @@ button:where(
   border-inline-start: 1px solid var(--mid);
 }
 
-.outcome-table .link-button,
+.table-box .link-button,
 .status-bar .link-button {
   min-block-size: 0;
   padding: 0;
@@ -838,7 +827,8 @@ button:where(
     margin-block-start: 6px;
   }
 
-  .outcome-box {
+  .outcome-box,
+  .table-box {
     margin-block-end: 5px;
     padding: 2px 6px 5px;
   }
